@@ -763,9 +763,20 @@ COMMENT ON CONSTRAINT Tipo_Juego_Valido ON Juego IS 'El tipo de juego, pertenece
 CREATE TABLE Maquina(
 	IDMaquina INT,
 	IDSucursal INT,
-	IDJuego INT ,
+	IDJuego INT , -- !!!Leer el comentario sobre este atributo!!!
 	EstadoMaquina VARCHAR(30) 
 );
+
+-- Comentario sobre IDJuego
+/*
+ * IDJuego es una llave foránea que hace referencia a la llave primaria de la tabla Juego. 
+ * En la tabla Juego, IDJuego ya tiene definidas restricciones de dominio. Por tanto, no es necesario 
+ * volver a definirlas para la tabla Maquina.
+ * 
+ * Además, se permite que las maquinas no tengan juego, en cuyo caso el valor de IDJuego es NULL. En consecuencia,
+ * no existe una restricción sobre IDJuego en la tabla Maquina que le impida ser NULL.
+ */
+
 
 ALTER TABLE Maquina
 	ADD CONSTRAINT Maquina_PK PRIMARY KEY (IDMaquina), --PRIMARY KEY
@@ -787,7 +798,7 @@ COMMENT ON TABLE Maquina IS 'Tabla que almacena la información de una máquina'
 
 COMMENT ON COLUMN Maquina.IDMaquina IS 'Identificador de cualquier máquina que PuellaGames posee.';
 COMMENT ON COLUMN Maquina.IDSucursal IS 'Identificador de la sucursal a la que pertenece la máquina.';
-COMMENT ON COLUMN Maquina.IDJuego IS 'Identificador del juego que posee la máquina.';
+COMMENT ON COLUMN Maquina.IDJuego IS 'Identificador del juego que posee la máquina';
 COMMENT ON COLUMN Maquina.EstadoMaquina IS 'El estado actual de la máquina: Activo, FueraDeServicio, Mantenimiento.';
 
 COMMENT ON CONSTRAINT Maquina_PK ON Maquina IS 'La llave primaria de la tabla Maquina.';
