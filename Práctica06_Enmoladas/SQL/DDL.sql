@@ -651,20 +651,22 @@ CREATE TABLE Pertenecer (
 );
 
 ALTER TABLE Pertenecer 
-	ADD CONSTRAINT uq_pertenecer UNIQUE (IDCliente, NoTarjeta), -- Ahora si ya es PK lo siento :(
+	ADD CONSTRAINT uq_pertenecer UNIQUE (IDCliente, NoTarjeta), -- aaa
 	ADD CONSTRAINT fk_pertenecer_cliente FOREIGN KEY (IDCliente) 
-		REFERENCES Cliente(IDCliente) ON DELETE CASCADE,
+		REFERENCES Cliente(IDCliente) ON DELETE CASCADE ON UPDATE RESTRICT,
 	ADD CONSTRAINT fk_pertenecer_tarjeta FOREIGN KEY (NoTarjeta) 
-		REFERENCES Tarjeta(NoTarjeta) ON DELETE CASCADE ON UPDATE CASCADE,
+		REFERENCES Tarjeta(NoTarjeta) ON DELETE CASCADE ON UPDATE RESTRICT,
 	ALTER COLUMN Nombre SET NOT NULL,
-	ADD CONSTRAINT Pertenecer_Nombre_Valido CHECK (Nombre ~'^[A-Za-z-ÁÉÍÓÚÜÑáéíóúüñ ]+$' AND LENGTH(TRIM(Nombre)) > 0),
+	ADD CONSTRAINT Pertenecer_Nombre_Valido CHECK (Nombre ~'^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]+$' AND LENGTH(TRIM(Nombre)) > 0), -- Corregido regex :3
 	ALTER COLUMN ApellidoP SET NOT NULL,
 	ALTER COLUMN ApellidoM SET NOT NULL,
 	ALTER COLUMN FechaNacimiento SET NOT NULL,
+    ALTER COLUMN IDCliente SET NOT NULL, -- Ahora si no pueden ser nulas xd. 
+    ALTER COLUMN NoTarjeta SET NOT NULL,
     ADD CONSTRAINT chk_fecha_nacimiento CHECK (
         FechaNacimiento >= '1909-01-01' AND 
         FechaNacimiento <= CURRENT_DATE - INTERVAL '12 years'
-    );
+    ); 
 
 COMMENT ON TABLE Pertenecer IS 'Tabla que relaciona clientes con sus tarjetas.';
 COMMENT ON COLUMN Pertenecer.IDCliente IS 'Identificador del cliente.';
@@ -689,7 +691,7 @@ CREATE TABLE CorreoCliente (
 ALTER TABLE CorreoCliente
 	ADD CONSTRAINT pk_correocliente PRIMARY KEY (IDCliente, CorreoCliente), 
 	ADD CONSTRAINT fk_correocliente_cliente FOREIGN KEY (IDCliente) 
-		REFERENCES Cliente(IDCliente) ON DELETE CASCADE,
+		REFERENCES Cliente(IDCliente) ON DELETE CASCADE ON UPDATE RESTRICT,
     ADD CONSTRAINT chk_correo_formato CHECK (
         CorreoCliente ~ '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$' 
     );-- Uno supondría que aquí debería discutirse. 
@@ -712,7 +714,7 @@ CREATE TABLE TelefonoCliente (
 ALTER TABLE TelefonoCliente
 	ADD CONSTRAINT pk_telefonocliente PRIMARY KEY (IDCliente, TelefonoCliente),
 	ADD CONSTRAINT fk_telefonocliente_cliente FOREIGN KEY (IDCliente) 
-		REFERENCES Cliente(IDCliente) ON DELETE CASCADE,
+		REFERENCES Cliente(IDCliente) ON DELETE CASCADE ON UPDATE RESTRICT,
     ADD CONSTRAINT chk_telefono_formato CHECK (TelefonoCliente ~ '^[0-9]{10}$'); 
 
 COMMENT ON TABLE TelefonoCliente IS 'Tabla que almacena los números de teléfono de los clientes.';
