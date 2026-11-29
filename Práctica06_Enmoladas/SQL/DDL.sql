@@ -105,7 +105,7 @@ ALTER TABLE Gerente
     ADD CONSTRAINT GerenteCurp_valido CHECK (CURPGerente ~ '^[A-Z0-9]{18}$'),
     ADD CONSTRAINT GerenteFK FOREIGN KEY (IDSucursal) 
         REFERENCES Sucursal(IDSucursal)
-        ON DELETE CASCADE,
+        ON DELETE CASCADE ON UPDATE CASCADE,
     ADD CONSTRAINT RFCGerente_unico UNIQUE (RFCGerente),
     ADD CONSTRAINT RFCGerente_valido CHECK (RFCGerente ~ '^[A-ZÑ0-9]{12,13}$'),
     ADD CONSTRAINT GerenteNombre_valido CHECK (NombreGerente ~ '^[a-zA-ZáéíóúÁÉÍÓÚüÜñÑ ]+$' AND LENGTH(TRIM(NombreGerente)) > 0),
@@ -164,7 +164,7 @@ ALTER TABLE TelefonoGerente
     ADD CONSTRAINT TelefonoGerentePK PRIMARY KEY (CURPGerente, TelefonoGerente),
     ADD CONSTRAINT TelefonoGerenteFK FOREIGN KEY (CURPGerente)
         REFERENCES Gerente(CURPGerente)
-        ON DELETE CASCADE,
+        ON DELETE CASCADE ON UPDATE RESTRICT,
 	ADD CONSTRAINT GerenteTelefono_valido CHECK (TelefonoGerente ~ '^[0-9]{10}$');
 
 -- Comentarios
@@ -189,7 +189,7 @@ ALTER TABLE CorreoGerente
     ADD CONSTRAINT CorreoGerentePK PRIMARY KEY (CURPGerente, CorreoGerente),
     ADD CONSTRAINT CorreoGerenteFK FOREIGN KEY (CURPGerente)
         REFERENCES Gerente(CURPGerente)
-        ON DELETE CASCADE,
+        ON DELETE CASCADE ON UPDATE RESTRICT,
     ADD CONSTRAINT GerenteCorreo_valido CHECK (
         CorreoGerente ~ '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$' 
     );
@@ -226,7 +226,7 @@ ALTER TABLE EncargadoPremios
     ADD CONSTRAINT EncPremiosCurp_valido CHECK (CURPEncPremios ~ '^[A-Z0-9]{18}$'),
     ADD CONSTRAINT EncPremiosFK FOREIGN KEY (IDSucursal)
         REFERENCES Sucursal(IDSucursal)
-        ON DELETE CASCADE,
+        ON DELETE CASCADE ON UPDATE CASCADE,
     ADD CONSTRAINT RFCEncPremios_unico UNIQUE (RFCEncPremios),
     ADD CONSTRAINT RFCEncPremios_valido CHECK (RFCEncPremios ~ '^[A-ZÑ0-9]{12,13}$'),
     ADD CONSTRAINT EncPremiosNombre_valido CHECK (NombreEncPremios ~ '^[a-zA-ZáéíóúÁÉÍÓÚüÜñÑ ]+$' AND LENGTH(TRIM(NombreEncPremios)) > 0),
@@ -283,7 +283,7 @@ ALTER TABLE TelefonoEncPremios
     ADD CONSTRAINT TelefonoEncPremiosPK PRIMARY KEY (CURPEncPremios, TelefonoEncPremios),
     ADD CONSTRAINT TelefonoEncPremiosFK FOREIGN KEY (CURPEncPremios) 
         REFERENCES EncargadoPremios(CURPEncPremios)
-        ON DELETE CASCADE,
+        ON DELETE CASCADE ON UPDATE RESTRICT,
 	ADD CONSTRAINT EncPremiosTelefono_valido CHECK (TelefonoEncPremios ~ '^[0-9]{10}$');
 
 -- Comentarios
@@ -307,7 +307,7 @@ ALTER TABLE CorreoEncPremios
     ADD CONSTRAINT CorreoEncPremiosPK PRIMARY KEY (CURPEncPremios,  CorreoEncPremios),
     ADD CONSTRAINT CorreoEncPremiosFK FOREIGN KEY (CURPEncPremios) 
         REFERENCES EncargadoPremios(CURPEncPremios)
-        ON DELETE CASCADE,
+        ON DELETE CASCADE ON UPDATE RESTRICT,
     ADD CONSTRAINT EncPremiosCorreo_valido CHECK (CorreoEncPremios ~ '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$');
 
 -- Comentarios
@@ -342,7 +342,7 @@ ALTER TABLE Cajero
     ADD CONSTRAINT CajeroCurp_valido CHECK (CURPCajero ~ '^[A-Z0-9]{18}$'),
     ADD CONSTRAINT CajeroFK FOREIGN KEY (IDSucursal)
         REFERENCES Sucursal(IDSucursal)
-        ON DELETE CASCADE,
+        ON DELETE CASCADE ON UPDATE CASCADE,
     ADD CONSTRAINT RFCCajero_unico UNIQUE (RFCCajero),
     ADD CONSTRAINT RFCCajero_valido CHECK (RFCCajero ~ '^[A-ZÑ0-9]{12,13}$'),
     ADD CONSTRAINT CajeroNombre_valido CHECK (NombreCajero ~ '^[a-zA-ZáéíóúÁÉÍÓÚüÜñÑ ]+$' AND LENGTH(TRIM(NombreCajero)) > 0),
@@ -399,7 +399,7 @@ ALTER TABLE TelefonoCajero
     ADD CONSTRAINT TelefonoCajeroPK PRIMARY KEY (CURPCajero, TelefonoCajero),
     ADD CONSTRAINT TelefonoCajeroFK FOREIGN KEY (CURPCajero)
         REFERENCES Cajero(CURPCajero)
-        ON DELETE CASCADE,
+        ON DELETE CASCADE ON UPDATE RESTRICT,
 	ADD CONSTRAINT CajeroTelefono_valido CHECK (TelefonoCajero ~ '^[0-9]{10}$');
 
 -- Comentarios
@@ -424,7 +424,7 @@ ALTER TABLE CorreoCajero
     ADD CONSTRAINT CorreoCajeroPK PRIMARY KEY (CURPCajero, CorreoCajero),
     ADD CONSTRAINT CorreoCajeroFK FOREIGN KEY (CURPCajero)
         REFERENCES Cajero(CURPCajero)
-        ON DELETE CASCADE,
+        ON DELETE CASCADE ON UPDATE RESTRICT,
     ADD CONSTRAINT CajeroCorreo_valido CHECK (
         CorreoCajero ~ '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$' 
     );
@@ -460,7 +460,7 @@ ALTER TABLE Tecnico
     ADD CONSTRAINT TecnicoCurp_valido CHECK (CURPTecnico ~ '^[A-Z0-9]{18}$'),
     ADD CONSTRAINT TecnicoFK FOREIGN KEY (IDSucursal)
         REFERENCES Sucursal(IDSucursal)
-        ON DELETE CASCADE,
+        ON DELETE CASCADE ON UPDATE CASCADE,
     ADD CONSTRAINT RFCTecnico_unico UNIQUE (RFCTecnico),
     ADD CONSTRAINT RFCTecnico_valido CHECK (RFCTecnico ~ '^[A-ZÑ0-9]{12,13}$'),
     ADD CONSTRAINT TecnicoNombre_valido CHECK (NombreTecnico ~ '^[a-zA-ZáéíóúÁÉÍÓÚüÜñÑ ]+$' AND LENGTH(TRIM(NombreTecnico)) > 0),
@@ -516,7 +516,7 @@ ALTER TABLE TelefonoTecnico
     ADD CONSTRAINT TelefonoTecnicoPK PRIMARY KEY (CURPTecnico, TelefonoTecnico),
     ADD CONSTRAINT TelefonoTecnicoFK FOREIGN KEY (CURPTecnico)
         REFERENCES Tecnico(CURPTecnico)
-        ON DELETE CASCADE,
+        ON DELETE CASCADE ON UPDATE RESTRICT,
 	ADD CONSTRAINT TecnicoTelefono_valido CHECK (TelefonoTecnico ~ '^[0-9]{10}$');
 
 -- Comentarios
@@ -542,7 +542,7 @@ ALTER TABLE CorreoTecnico
     ADD CONSTRAINT CorreoTecnicoPK PRIMARY KEY (CURPTecnico, CorreoTecnico),
     ADD CONSTRAINT CorreoTecnicoFK FOREIGN KEY (CURPTecnico)
         REFERENCES Tecnico(CURPTecnico)
-        ON DELETE CASCADE,
+        ON DELETE CASCADE ON UPDATE RESTRICT,
     ADD CONSTRAINT TecnicoCorreo_valido CHECK (
         CorreoTecnico ~ '^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$' 
     );
@@ -569,7 +569,7 @@ ALTER TABLE Certificacion
     ADD CONSTRAINT CertificacionPK PRIMARY KEY (CURPTecnico, Certificacion),
     ADD CONSTRAINT CertificacionFK FOREIGN KEY (CURPTecnico)
         REFERENCES Tecnico(CURPTecnico)
-        ON DELETE CASCADE,
+        ON DELETE CASCADE ON UPDATE RESTRICT,
     ADD CONSTRAINT Certificacion_valida CHECK (Certificacion ~'^[a-zA-Z0-9áéíóúÁÉÍÓÚüÜñÑ ]{0, 150}' AND LENGTH(TRIM(Certificacion)) > 0),
     ALTER COLUMN CURPTecnico SET NOT NULL;
 
