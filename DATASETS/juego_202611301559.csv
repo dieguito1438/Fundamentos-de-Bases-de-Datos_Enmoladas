@@ -1,0 +1,201 @@
+"idjuego","nombre","costo","tipojuego"
+1,Pac-Man,20,Destreza
+2,Ms. Pac-Man,20,Velocidad
+3,Donkey Kong,10,Disparos
+4,Donkey Kong Jr.,50,Destreza
+5,Donkey Kong 3,30,Ritmo
+6,Galaga,20,Destreza
+7,Galaxian,50,Disparos
+8,Space Invaders,30,Destreza
+9,Asteroids,20,Velocidad
+10,Centipede,10,Destreza
+11,Millipede,20,Velocidad
+12,Frogger,30,Disparos
+13,Dig Dug,30,Destreza
+14,Q*bert,60,Disparos
+15,BurgerTime,20,Destreza
+16,Joust,10,Ritmo
+17,Defender,60,Velocidad
+18,Stargate,40,Velocidad
+19,Robotron: 2084,40,Velocidad
+20,Tempest,50,Velocidad
+21,Missile Command,30,Destreza
+22,Pole Position,30,Disparos
+23,Pole Position II,40,Destreza
+24,Out Run,30,Disparos
+25,Space Harrier,40,Velocidad
+26,After Burner,10,Velocidad
+27,Hang-On,20,Velocidad
+28,Super Hang-On,10,Disparos
+29,Bubble Bobble,40,Disparos
+30,Rainbow Islands,10,Velocidad
+31,New Zealand Story,50,Ritmo
+32,Snow Bros.,40,Velocidad
+33,Bomberman,20,Destreza
+34,Lode Runner,10,Destreza
+35,Mappy,60,Disparos
+36,Xevious,10,Disparos
+37,Gyruss,30,Disparos
+38,Time Pilot,60,Velocidad
+39,"1942",30,Ritmo
+40,"1943: The Battle of Midway",10,Disparos
+41,Ghosts 'n Goblins,10,Ritmo
+42,Ghouls 'n Ghosts,60,Destreza
+43,Strider,30,Velocidad
+44,Bionic Commando,30,Disparos
+45,Commando,40,Destreza
+46,Ikari Warriors,50,Velocidad
+47,Contra,60,Ritmo
+48,Super Contra,50,Velocidad
+49,Rush'n Attack,40,Destreza
+50,Castlevania,40,Velocidad
+51,Haunted Castle,10,Ritmo
+52,Rygar,20,Destreza
+53,Shinobi,30,Disparos
+54,Shadow Dancer,20,Disparos
+55,Altered Beast,50,Velocidad
+56,Golden Axe,60,Destreza
+57,Golden Axe: The Revenge of Death Adder,30,Destreza
+58,Rastan,30,Ritmo
+59,Black Tiger,30,Destreza
+60,Wonder Boy,30,Disparos
+61,Wonder Boy in Monster Land,50,Destreza
+62,Double Dragon,50,Destreza
+63,Double Dragon II: The Revenge,20,Disparos
+64,Double Dragon 3: The Rosetta Stone,60,Disparos
+65,Final Fight,50,Disparos
+66,Captain Commando,60,Disparos
+67,Knights of the Round,30,Velocidad
+68,The King of Dragons,50,Destreza
+69,Cadillacs and Dinosaurs,10,Disparos
+70,Punisher,20,Ritmo
+71,Alien vs. Predator,40,Disparos
+72,Dungeons & Dragons: Tower of Doom,40,Disparos
+73,Dungeons & Dragons: Shadow over Mystara,20,Destreza
+74,Teenage Mutant Ninja Turtles,30,Disparos
+75,Teenage Mutant Ninja Turtles: Turtles in Time,20,Destreza
+76,The Simpsons,40,Ritmo
+77,X-Men,20,Destreza
+78,Spider-Man: The Video Game,20,Disparos
+79,Streets of Rage,20,Velocidad
+80,Battletoads,30,Disparos
+81,Sengoku,60,Disparos
+82,Sengoku 2,20,Velocidad
+83,Sengoku 3,20,Ritmo
+84,Mutation Nation,20,Destreza
+85,Robo Army,10,Disparos
+86,Burning Fight,10,Destreza
+87,Crime Fighters,30,Disparos
+88,Vendetta,60,Disparos
+89,Violent Storm,60,Destreza
+90,Metamorphic Force,20,Disparos
+91,Sunset Riders,20,Velocidad
+92,Wild West C.O.W.-Boys of Moo Mesa,20,Velocidad
+93,Mystic Warriors,60,Disparos
+94,Metal Slug,60,Destreza
+95,Metal Slug 2,50,Disparos
+96,Metal Slug X,10,Disparos
+97,Metal Slug 3,60,Disparos
+98,Metal Slug 4,10,Ritmo
+99,Metal Slug 5,60,Velocidad
+100,Shock Troopers,10,Velocidad
+101,Street Fighter,60,Disparos
+102,Street Fighter II: The World Warrior,40,Destreza
+103,Street Fighter II: Champion Edition,40,Disparos
+104,Super Street Fighter II Turbo,60,Velocidad
+105,Street Fighter Alpha,10,Disparos
+106,Street Fighter Alpha 2,30,Ritmo
+107,Street Fighter Alpha 3,10,Destreza
+108,Street Fighter III: 3rd Strike,10,Ritmo
+109,Darkstalkers: The Night Warriors,50,Destreza
+110,Night Warriors: Darkstalkers' Revenge,20,Disparos
+111,Vampire Savior: The Lord of Vampire,50,Ritmo
+112,X-Men: Children of the Atom,30,Disparos
+113,Marvel Super Heroes,50,Destreza
+114,X-Men vs. Street Fighter,50,Ritmo
+115,Marvel Super Heroes vs. Street Fighter,50,Velocidad
+116,Marvel vs. Capcom: Clash of Super Heroes,40,Disparos
+117,Marvel vs. Capcom 2: New Age of Heroes,60,Disparos
+118,Capcom vs. SNK: Millennium Fight 2000,20,Ritmo
+119,Capcom vs. SNK 2: Mark of the Millennium 2001,60,Disparos
+120,Rival Schools: United by Fate,40,Ritmo
+121,Fatal Fury: King of Fighters,20,Ritmo
+122,Fatal Fury Special,50,Disparos
+123,Real Bout Fatal Fury,40,Velocidad
+124,Garou: Mark of the Wolves,20,Destreza
+125,Art of Fighting,50,Destreza
+126,Art of Fighting 2,60,Ritmo
+127,The King of Fighters '94,40,Disparos
+128,The King of Fighters '95,20,Destreza
+129,The King of Fighters '97,50,Velocidad
+130,The King of Fighters '98,20,Ritmo
+131,The King of Fighters 2002,50,Destreza
+132,Samurai Shodown,60,Velocidad
+133,Samurai Shodown II,40,Velocidad
+134,Samurai Shodown IV,10,Disparos
+135,Samurai Shodown V Special,40,Disparos
+136,The Last Blade,40,Disparos
+137,The Last Blade 2,40,Velocidad
+138,Virtua Fighter,30,Disparos
+139,Virtua Fighter 2,10,Velocidad
+140,Virtua Fighter 3,20,Destreza
+141,Tekken,20,Disparos
+142,Tekken 2,50,Velocidad
+143,Tekken 3,60,Destreza
+144,Tekken Tag Tournament,20,Ritmo
+145,Soul Edge,50,Destreza
+146,Soulcalibur,20,Ritmo
+147,Mortal Kombat,20,Destreza
+148,Mortal Kombat II,10,Ritmo
+149,Ultimate Mortal Kombat 3,40,Ritmo
+150,Killer Instinct,10,Disparos
+151,Killer Instinct 2,20,Ritmo
+152,Primal Rage,60,Ritmo
+153,Raiden,10,Destreza
+154,Raiden II,30,Velocidad
+155,Raiden DX,50,Ritmo
+156,DoDonPachi,40,Destreza
+157,DoDonPachi DaiOuJou,40,Disparos
+158,Mushihimesama,50,Disparos
+159,Espgaluda,30,Ritmo
+160,Ikaruga,10,Ritmo
+161,Radiant Silvergun,10,Disparos
+162,Gradius,60,Destreza
+163,Gradius II,60,Velocidad
+164,Gradius III,60,Ritmo
+165,Salamander,50,Ritmo
+166,R-Type,50,Ritmo
+167,R-Type II,10,Disparos
+168,R-Type Leo,60,Disparos
+169,Strikers 1945,10,Velocidad
+170,Strikers 1945 II,50,Velocidad
+171,Gunbird,10,Destreza
+172,Gunbird 2,30,Velocidad
+173,Blazing Star,50,Ritmo
+174,Pulstar,10,Disparos
+175,Time Crisis,20,Disparos
+176,Time Crisis II,50,Velocidad
+177,Time Crisis 3,60,Disparos
+178,The House of the Dead,10,Disparos
+179,The House of the Dead 2,10,Ritmo
+180,Virtua Cop,30,Disparos
+181,Virtua Cop 2,40,Velocidad
+182,Area 51,60,Velocidad
+183,Operation Wolf,30,Ritmo
+184,Terminator 2: Judgment Day,10,Velocidad
+185,Revolution X,10,Disparos
+186,Daytona USA,60,Destreza
+187,Daytona USA 2,10,Destreza
+188,Sega Rally Championship,10,Destreza
+189,Scud Race,10,Ritmo
+190,Ridge Racer,50,Velocidad
+191,Cruis'n USA,10,Ritmo
+192,Cruis'n World,30,Disparos
+193,San Francisco Rush,50,Velocidad
+194,Crazy Taxi,30,Disparos
+195,NBA Jam,60,Velocidad
+196,NBA Jam Tournament Edition,10,Ritmo
+197,Windjammers,20,Disparos
+198,Super Puzzle Fighter II Turbo,10,Destreza
+199,Magical Drop III,10,Ritmo
+200,Dance Dance Revolution,20,Velocidad
