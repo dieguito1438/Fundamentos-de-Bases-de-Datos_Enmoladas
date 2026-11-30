@@ -62,7 +62,7 @@ insert into Sucursal (IDSucursal, Nombre, Telefono, Calle, NumInterior, NumExter
 insert into Sucursal (IDSucursal, Nombre, Telefono, Calle, NumInterior, NumExterior, Colonia, Estado) values ('60', 'Leuschke Crist and Heathcote', '5773207388', 'Oxford', '61846', '506', 'Vernon', 'Morelos');
 insert into Sucursal (IDSucursal, Nombre, Telefono, Calle, NumInterior, NumExterior, Colonia, Estado) values ('61', 'Cassin-Turcotte', '5861363893', 'Eastwood', '1454', '06', 'Dryden', 'Quintana Roo');
 insert into Sucursal (IDSucursal, Nombre, Telefono, Calle, NumInterior, NumExterior, Colonia, Estado) values ('62', 'Brakus-Corkery', '5287567641', 'Northport', null, '52', 'Wayridge', 'Campeche');
-insert into Sucursal (IDSucursal, Nombre, Telefono, Calle, NumInterior, NumExterior, Colonia, Estado) values ('63', 'Legros-Bartoletti', '5894736344', 'Banding', '0', '4227', 'Amoth', 'Jalisco');
+insert into Sucursal (IDSucursal, Nombre, Telefono, Calle, NumInterior, NumExterior, Colonia, Estado) values ('63', 'Legros-Bartoletti', '5894736344', 'Banding', '10', '4227', 'Amoth', 'Jalisco');
 insert into Sucursal (IDSucursal, Nombre, Telefono, Calle, NumInterior, NumExterior, Colonia, Estado) values ('64', 'Langworth Group', '5934365472', 'Dixon', '886', '86', 'Monterey', 'Guerrero');
 insert into Sucursal (IDSucursal, Nombre, Telefono, Calle, NumInterior, NumExterior, Colonia, Estado) values ('65', 'Smitham-Lynch', '5677230006', 'Ridgeway', '50288', '28002', 'Kipling', 'Oaxaca');
 insert into Sucursal (IDSucursal, Nombre, Telefono, Calle, NumInterior, NumExterior, Colonia, Estado) values ('66', 'Weissnat Inc', '5477132040', 'Heath', '87', '337', 'Northland', 'Jalisco');
@@ -85,7 +85,7 @@ insert into Sucursal (IDSucursal, Nombre, Telefono, Calle, NumInterior, NumExter
 insert into Sucursal (IDSucursal, Nombre, Telefono, Calle, NumInterior, NumExterior, Colonia, Estado) values ('83', 'Effertz Wiegand and Brown', '5474187677', 'Merchant', '1764', '2381', 'Crescent Oaks', 'Coahuila');
 insert into Sucursal (IDSucursal, Nombre, Telefono, Calle, NumInterior, NumExterior, Colonia, Estado) values ('84', 'Wyman and Sons', '5505643591', 'Brickson Park', null, '36425', 'Service', 'Tlaxcala');
 insert into Sucursal (IDSucursal, Nombre, Telefono, Calle, NumInterior, NumExterior, Colonia, Estado) values ('85', 'Bogan Schuppe and Altenwerth', '5685318360', 'Dakota', '02966', '5', 'Saint Paul', 'Nayarit');
-insert into Sucursal (IDSucursal, Nombre, Telefono, Calle, NumInterior, NumExterior, Colonia, Estado) values ('86', 'Predovic-Herman', '5455795626', 'Rockefeller', '0', '1550', 'Arapahoe', 'Ciudad de México');
+insert into Sucursal (IDSucursal, Nombre, Telefono, Calle, NumInterior, NumExterior, Colonia, Estado) values ('86', 'Predovic-Herman', '5455795626', 'Rockefeller', null, '1550', 'Arapahoe', 'Ciudad de México');
 insert into Sucursal (IDSucursal, Nombre, Telefono, Calle, NumInterior, NumExterior, Colonia, Estado) values ('87', 'Feil Inc', '5191852043', 'Gulseth', '02', '89303', 'Reinke', 'Chiapas');
 insert into Sucursal (IDSucursal, Nombre, Telefono, Calle, NumInterior, NumExterior, Colonia, Estado) values ('88', 'Ruecker and Sons', '5814628939', 'Northport', null, '7', 'Summit', 'Hidalgo');
 insert into Sucursal (IDSucursal, Nombre, Telefono, Calle, NumInterior, NumExterior, Colonia, Estado) values ('89', 'Maggio Lind and Boehm', '5847573317', 'Londonderry', null, '70', 'Briar Crest', 'Chiapas');
