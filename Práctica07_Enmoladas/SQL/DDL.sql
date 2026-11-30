@@ -570,7 +570,7 @@ ALTER TABLE Certificacion
     ADD CONSTRAINT CertificacionFK FOREIGN KEY (CURPTecnico)
         REFERENCES Tecnico(CURPTecnico)
         ON DELETE CASCADE ON UPDATE RESTRICT,
-    ADD CONSTRAINT Certificacion_valida CHECK (Certificacion ~'^[a-zA-Z0-9áéíóúÁÉÍÓÚüÜñÑ ]{0, 150}' AND LENGTH(TRIM(Certificacion)) > 0),
+    ADD CONSTRAINT Certificacion_valida CHECK (Certificacion ~'^[a-zA-Z0-9áéíóúÁÉÍÓÚüÜñÑ ]{0,150}' AND LENGTH(TRIM(Certificacion)) > 0),
     ALTER COLUMN CURPTecnico SET NOT NULL;
 
 -- Comentarios
@@ -1093,5 +1093,3 @@ COMMENT ON CONSTRAINT Mantenimiento_PK ON Mantenimiento IS 'Llave primaria de la
 COMMENT ON CONSTRAINT IDMantenimiento_Valido ON Mantenimiento IS 'Identificador de Maquina en Mantenimiento debe ser mayor o igual a cero';
 COMMENT ON CONSTRAINT Mantenimiento_FK01C ON Mantenimiento IS 'Llave foránea a la tabla Tecnico';
 COMMENT ON CONSTRAINT Mantenimiento_FK02I ON Mantenimiento IS 'Llave foránea a la tabla Maquina';
-
-
