@@ -90,7 +90,7 @@ COMMENT ON CONSTRAINT HorarioDia_chk ON Horario IS 'Restriccion de dominio para 
 CREATE TABLE Gerente(
     CURPGerente CHAR(18),
     IDSucursal INT,
-    RFCGerente CHAR(13),
+    RFCGerente VARCHAR(13),
     NombreGerente VARCHAR(50),
     ApellidoPaternoGerente VARCHAR(50),
     ApellidoMaternoGerente VARCHAR(50),
@@ -210,7 +210,7 @@ COMMENT ON CONSTRAINT GerenteCorreo_valido ON CorreoGerente IS 'Restricción de 
 CREATE TABLE EncargadoPremios(
     CURPEncPremios CHAR(18),
     IDSucursal INT,
-    RFCEncPremios CHAR(13),
+    RFCEncPremios VARCHAR(13),
     NombreEncPremios VARCHAR(50),
     ApellidoPaternoEncPremios VARCHAR(50),
     ApellidoMaternoEncPremios VARCHAR(50),
@@ -445,7 +445,7 @@ COMMENT ON CONSTRAINT CajeroCorreo_valido ON CorreoCajero IS 'Restricción de Do
 CREATE TABLE Tecnico(
     CURPTecnico CHAR(18),
     IDSucursal INT,
-    RFCTecnico CHAR(13),
+    RFCTecnico VARCHAR(13),
     NombreTecnico VARCHAR(50),
     ApellidoPaternoTecnico VARCHAR(50),
     ApellidoMaternoTecnico VARCHAR(50),
