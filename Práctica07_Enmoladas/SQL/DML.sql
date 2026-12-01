@@ -5473,10 +5473,6 @@ insert into Pertenecer (IDCliente, NoTarjeta, Nombre, ApellidoP, ApellidoM, Fech
 insert into Pertenecer (IDCliente, NoTarjeta, Nombre, ApellidoP, ApellidoM, FechaNacimiento) values (200, 200, 'Rance', 'Naisby', 'Stoven', '1959-03-13');
 
 
-
--- Canjes
-
-
 --- Premios
 INSERT INTO public.premio (idpremio,nombre,rangoedad,valoraproximado) VALUES (1,'Comfortable Bed Pillow','Infantil',2737.70);
 INSERT INTO public.premio (idpremio,nombre,rangoedad,valoraproximado) VALUES (2,'Ethically-Sourced Coffee Beans','Infantil',5738.36);
@@ -6025,7 +6021,7 @@ insert into Canje (IDCanjeo, NoTarjeta, CURPEncPremios, Fecha, Hora) values (34,
 insert into Canje (IDCanjeo, NoTarjeta, CURPEncPremios, Fecha, Hora) values (35, 175, 'XNSW027028GLBSKJEC', '2016/11/14', '12:51 PM');
 insert into Canje (IDCanjeo, NoTarjeta, CURPEncPremios, Fecha, Hora) values (36, 72, 'NRJG054709YWCEGNWG', '2020/08/01', '12:35 PM');
 insert into Canje (IDCanjeo, NoTarjeta, CURPEncPremios, Fecha, Hora) values (37, 98, 'RVDT227434TKHWWZ8X', '2017/01/03', '12:32 PM');
-insert into Canje (IDCanjeo, NoTarjeta, CURPEncPremios, Fecha, Hora) values (38, 198, 'WCIB389774YIESGN9C', '2024/02/05', '12:43 PM');
+insert into Canje (IDCanjeo, NoTarjeta, CURPEncPremios, Fecha, Hora) values (38, 198, 'WCIB389774YIESGN9C', '2026/10/21', '12:43 PM');
 insert into Canje (IDCanjeo, NoTarjeta, CURPEncPremios, Fecha, Hora) values (39, 115, 'XXNT606898QMQHOJA7', '2015/09/05', '8:13 PM');
 insert into Canje (IDCanjeo, NoTarjeta, CURPEncPremios, Fecha, Hora) values (40, 40, 'SRNW081011YWSORTP9', '2026/08/07', '10:49 AM');
 insert into Canje (IDCanjeo, NoTarjeta, CURPEncPremios, Fecha, Hora) values (41, 178, 'EPXN523821JUDPWO2Q', '2023/06/19', '12:30 PM');
@@ -6050,7 +6046,7 @@ insert into Canje (IDCanjeo, NoTarjeta, CURPEncPremios, Fecha, Hora) values (59,
 insert into Canje (IDCanjeo, NoTarjeta, CURPEncPremios, Fecha, Hora) values (60, 44, 'VILB964445ABIFHK19', '2024/12/24', '8:05 PM');
 insert into Canje (IDCanjeo, NoTarjeta, CURPEncPremios, Fecha, Hora) values (61, 192, 'LEKZ989983IJBGPXLS', '2016/05/10', '5:31 PM');
 insert into Canje (IDCanjeo, NoTarjeta, CURPEncPremios, Fecha, Hora) values (62, 193, 'VMPR942066EUFACRAZ', '2018/02/25', '4:17 PM');
-insert into Canje (IDCanjeo, NoTarjeta, CURPEncPremios, Fecha, Hora) values (63, 55, 'KZRO814841BTVGMECS', '2017/02/20', '6:02 PM');
+insert into Canje (IDCanjeo, NoTarjeta, CURPEncPremios, Fecha, Hora) values (63, 55, 'KZRO814841BTVGMECS', '2026/10/15', '6:02 PM');
 insert into Canje (IDCanjeo, NoTarjeta, CURPEncPremios, Fecha, Hora) values (64, 52, 'XNSW027028GLBSKJEC', '2017/10/25', '8:41 PM');
 insert into Canje (IDCanjeo, NoTarjeta, CURPEncPremios, Fecha, Hora) values (65, 77, 'VKAL032805RNCAPWGY', '2022/02/10', '3:27 PM');
 insert into Canje (IDCanjeo, NoTarjeta, CURPEncPremios, Fecha, Hora) values (66, 112, 'INSJ202828FXHYQLF6', '2024/08/29', '10:20 PM');
@@ -6087,7 +6083,7 @@ insert into Canje (IDCanjeo, NoTarjeta, CURPEncPremios, Fecha, Hora) values (96,
 insert into Canje (IDCanjeo, NoTarjeta, CURPEncPremios, Fecha, Hora) values (97, 38, 'WEVH380313VLNICF86', '2024/11/30', '7:51 PM');
 insert into Canje (IDCanjeo, NoTarjeta, CURPEncPremios, Fecha, Hora) values (98, 15, 'IAMT915225DVXEPTW8', '2021/09/10', '10:28 PM');
 insert into Canje (IDCanjeo, NoTarjeta, CURPEncPremios, Fecha, Hora) values (99, 9, 'OQYO941051LTKJRN8X', '2024/07/31', '7:05 PM');
-insert into Canje (IDCanjeo, NoTarjeta, CURPEncPremios, Fecha, Hora) values (100, 33, 'WEVH380313VLNICF86', '2022/12/05', '4:20 PM');
+insert into Canje (IDCanjeo, NoTarjeta, CURPEncPremios, Fecha, Hora) values (100, 33, 'WEVH380313VLNICF86', '2026/11/2', '4:20 PM');
 insert into Canje (IDCanjeo, NoTarjeta, CURPEncPremios, Fecha, Hora) values (101, 88, 'TTJT498991IGEEHQTU', '2016/05/27', '9:34 AM');
 insert into Canje (IDCanjeo, NoTarjeta, CURPEncPremios, Fecha, Hora) values (102, 6, 'OCOZ277516FBFQYF5X', '2015/07/16', '4:28 PM');
 insert into Canje (IDCanjeo, NoTarjeta, CURPEncPremios, Fecha, Hora) values (103, 198, 'NRJG054709YWCEGNWG', '2020/05/13', '7:26 PM');
@@ -6112,7 +6108,7 @@ insert into Canje (IDCanjeo, NoTarjeta, CURPEncPremios, Fecha, Hora) values (121
 insert into Canje (IDCanjeo, NoTarjeta, CURPEncPremios, Fecha, Hora) values (122, 109, 'BCLB971240SLXSLKXS', '2021/05/02', '9:56 PM');
 insert into Canje (IDCanjeo, NoTarjeta, CURPEncPremios, Fecha, Hora) values (123, 175, 'WTYV093777VFOEVF6N', '2016/10/19', '12:16 PM');
 insert into Canje (IDCanjeo, NoTarjeta, CURPEncPremios, Fecha, Hora) values (124, 155, 'UAIS560256KGEFORBV', '2017/12/08', '8:06 PM');
-insert into Canje (IDCanjeo, NoTarjeta, CURPEncPremios, Fecha, Hora) values (125, 116, 'HHXP759504IHFAPDYN', '2023/08/31', '5:10 PM');
+insert into Canje (IDCanjeo, NoTarjeta, CURPEncPremios, Fecha, Hora) values (125, 116, 'HHXP759504IHFAPDYN', '2026/10/31', '5:10 PM');
 insert into Canje (IDCanjeo, NoTarjeta, CURPEncPremios, Fecha, Hora) values (126, 147, 'VWOU853085ICHDYYGK', '2017/06/24', '10:09 AM');
 insert into Canje (IDCanjeo, NoTarjeta, CURPEncPremios, Fecha, Hora) values (127, 24, 'TERX195428CEXRTNVF', '2023/03/17', '11:09 AM');
 insert into Canje (IDCanjeo, NoTarjeta, CURPEncPremios, Fecha, Hora) values (128, 121, 'OCUR539875ZDIXFVRK', '2020/09/30', '4:44 PM');
