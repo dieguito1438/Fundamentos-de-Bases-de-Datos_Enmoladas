@@ -1055,7 +1055,7 @@ CREATE TABLE Mantenimiento(
 	Hora TIME,
 	Fecha DATE,
 	TipoMantenimiento VARCHAR(30),
-	Descripcion VARCHAR(300)
+	Descripcion Text
 );
 	
 ALTER TABLE Mantenimiento
