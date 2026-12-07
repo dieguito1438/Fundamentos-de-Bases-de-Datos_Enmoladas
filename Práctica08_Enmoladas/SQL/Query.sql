@@ -1,10 +1,20 @@
 -- 1. Obtener todos los juegos de ritmo de velocidad cuyo costo sea menor o igual a $30MXN. Se debe ordenar los resultados de menor a mayor costo, y si se tiene igual precio por nombre.
 
-
+SELECT *
+FROM Juego
+WHERE TipoJuego IN ('Ritmo', 'Velocidad')
+  AND Costo <= 30
+ORDER BY Costo ASC, Nombre ASC;
 
 -- 2. Obtener todos los premios correspondientes al rango de edad adulto, pertenecientes a la categoría de premios medios. Se debe mostrar el nombre, valor aproximado y puntos necesarios, estos valores deberán ser renombrados a valor_monetario y puntos_requeridos.
 
-
+SELECT
+  Nombre,
+  ValorAproximado AS valor_monetario,
+  (ValorAproximado * 0.5) AS puntos_requeridos
+FROM Premio
+WHERE RangoEdad = 'Adulto'
+  AND (ValorAproximado * 0.5) BETWEEN 1001 AND 3999;
 
 -- 3. Necesitamos saber todas las máquinas que se encuentran en mantenimiento  o fuera de servicio en las diferentes sucursales.
 
