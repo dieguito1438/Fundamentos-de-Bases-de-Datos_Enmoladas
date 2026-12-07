@@ -51,15 +51,25 @@ FROM EncargadoPremios;
 
 
 -- 7. Debemos conocer a todos los clientes que nunca han realizado un canje.
-
+SELECT idcliente, nombre, apellidop, apellidom 
+FROM Cliente
+WHERE idcliente NOT IN(
+	SELECT Pertenecer.idcliente  
+	FROM Pertenecer INNER JOIN Tarjeta ON Pertenecer.notarjeta = Tarjeta.notarjeta INNER JOIN Canje ON Tarjeta.notarjeta = Canje.notarjeta 
+	);
 
 
 -- 8. Se debe calcular el número de máquinas activas que se tiene en cada sucursal.
-
+SELECT Sucursal.idsucursal, COUNT(Maquina.idmaquina) AS maquinas_activas
+FROM sucursal LEFT JOIN Maquina ON Sucursal.idsucursal = Maquina.idsucursal AND Maquina.estadomaquina = 'Activo'
+GROUP BY Sucursal.idsucursal;
 
 
 -- 9. Obtener el rendimiento de los jugadores en los diferentes juegos. Para cada juego que se tenga al menos una partida registrada se deberá mostrar, el nombre del juego, tipo de juego, cantidad mínima de puntos obtenidos, cantidad máxima de puntos obtenidos, y el promedio de puntos obtenidos. Se deberá ordenar de mayor a menor promedio de puntos obtenidos.
-
+SELECT Juego.nombre, Juego.tipojuego, MAX(Registropartida.puntuacion) as puntuacionMaxima, MIN(Registropartida.puntuacion) as puntuacionMinima, AVG(Registropartida.puntuacion) AS promedioPuntuaciones
+FROM Juego inner JOIN Maquina ON Juego.idjuego = Maquina.idjuego INNER JOIN Registropartida ON Registropartida.idmaquina = Maquina.idmaquina
+GROUP BY Juego.nombre, Juego.tipojuego 
+ORDER BY promediopuntuaciones DESC;
 
 
 -- 10. Calcular el dinero obtenido mediante las recargas realizadas durante el mes de noviembre del 2026.
