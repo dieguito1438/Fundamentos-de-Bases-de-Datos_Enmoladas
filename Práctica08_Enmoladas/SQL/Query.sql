@@ -18,6 +18,10 @@ WHERE RangoEdad = 'Adulto'
 
 -- 3. Necesitamos saber todas las máquinas que se encuentran en mantenimiento  o fuera de servicio en las diferentes sucursales.
 
+SELECT *
+FROM Maquina
+WHERE EstadoMaquina IN ('Mantenimiento', 'FueraDeServicio')
+ORDER BY IDSucursal, EstadoMaquina;
 
 
 -- 4. Necesitamos averiguar el inventario de premios de todas las sucursales, incluyendo aquellas que todavía no tienen premios registrados en su inventario.
@@ -92,6 +96,9 @@ ORDER BY promediopuntuaciones DESC;
 
 -- 10. Calcular el dinero obtenido mediante las recargas realizadas durante el mes de noviembre del 2026.
 
+SELECT SUM(Monto) AS TotalRecargasNov
+FROM Recarga
+WHERE Fecha >= '2026-11-01' AND Fecha <= '2026-11-30';
 
 
 -- 11. Obtener los premios que han tenido mayor demanda entre los clientes. Se debe conocer el nombre, categoría y cantidad de unidades canjeadas considerando todas las sucursales. Se debe mostrar aquellos premios de los cuales se hayan canjeado al menos 10 unidades. Y mostrar la información ordenada de mayor a menor cantidad de unidades canjeadas.
