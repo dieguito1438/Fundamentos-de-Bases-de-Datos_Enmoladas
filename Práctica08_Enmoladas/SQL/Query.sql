@@ -21,7 +21,15 @@ WHERE RangoEdad = 'Adulto'
 
 
 -- 4. Necesitamos averiguar el inventario de premios de todas las sucursales, incluyendo aquellas que todavía no tienen premios registrados en su inventario.
-
+SELECT 
+	s.IDSucursal,
+	s.Nombre,
+	s.Telefono,
+	g.IDPremio,
+	g.CantidadInicial 
+FROM Sucursal AS s
+LEFT JOIN Guardar AS g 
+	ON s.IDSucursal = g.IDSucursal;
 
 
 -- 5. Se debe conocer a los cajeros y los encargados de premios de todas las sucursales, deberá aparecer el RFC, nombre, apellido paterno, apellido materno y horario de trabajo.
@@ -47,7 +55,17 @@ SELECT
 FROM EncargadoPremios;
 
 -- 6. Se desea identificar a los clientes que han realizado al menos una recarga y que además han realizado al menos un canje de premios.
-
+SELECT
+	p.idcliente,
+	p.nombre,
+	p.apellidom,
+	p.apellidop,
+	p.fechanacimiento
+FROM Pertenecer AS p 
+INNER JOIN Recarga AS r 
+    ON p.notarjeta = r.NoTarjeta
+INNER JOIN Canje AS c 
+    ON p.notarjeta = c.NoTarjeta;
 
 
 -- 7. Debemos conocer a todos los clientes que nunca han realizado un canje.
