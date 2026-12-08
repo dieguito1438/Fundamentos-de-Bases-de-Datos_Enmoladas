@@ -77,7 +77,14 @@ ORDER BY promediopuntuaciones DESC;
 
 
 -- 11. Obtener los premios que han tenido mayor demanda entre los clientes. Se debe conocer el nombre, categoría y cantidad de unidades canjeadas considerando todas las sucursales. Se debe mostrar aquellos premios de los cuales se hayan canjeado al menos 10 unidades. Y mostrar la información ordenada de mayor a menor cantidad de unidades canjeadas.
-
+SELECT Nombre,
+       RangoEdad AS categoria,
+       SUM(Cantidad) AS unidades_canjeadas
+FROM Premio
+INNER JOIN Incluir ON Premio.IDPremio = Incluir.IDPremio
+GROUP BY Premio.IDPremio, Nombre, RangoEdad
+HAVING SUM(Cantidad) >= 10
+ORDER BY unidades_canjeadas DESC;
 
 
 -- 12. Identificar a los empleados cuyo salario sea superior al salario promedio de todos los empleados de Puella Game.(*)
@@ -109,6 +116,15 @@ SELECT * FROM (
 
 
 -- 13. Identificar todos los juegos que estén en al menos una máquina activa, pero que nunca hayan registrado alguna partida en ninguna de sus máquinas.(*)
-
-
+SELECT *
+FROM Juego
+WHERE IDJuego IN (
+        SELECT IDJuego
+        FROM Maquina
+        WHERE EstadoMaquina = 'Activo')
+  AND IDJuego NOT IN (
+        SELECT Maquina.IDJuego
+        FROM Maquina
+        INNER JOIN RegistroPartida ON RegistroPartida.IDMaquina = Maquina.IDMaquina
+        WHERE Maquina.IDJuego IS NOT NULL);	
 
