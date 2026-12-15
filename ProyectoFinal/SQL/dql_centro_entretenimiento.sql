@@ -1,0 +1,1 @@
+-- 15 consultas no triviales, deben regresar al menos 50 tuplas
