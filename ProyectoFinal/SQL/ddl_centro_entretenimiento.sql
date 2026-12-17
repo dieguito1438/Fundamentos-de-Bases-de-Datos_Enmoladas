@@ -591,7 +591,8 @@ CREATE TABLE Cliente (
 	Nombre VARCHAR(100),
 	ApellidoP VARCHAR(100),
 	ApellidoM VARCHAR(100),
-	FechaNacimiento DATE
+	FechaNacimiento DATE,
+    Sexo CHAR(1)
 );
 
 ALTER TABLE Cliente 
@@ -601,14 +602,16 @@ ALTER TABLE Cliente
 	ALTER COLUMN ApellidoP SET NOT NULL, 
 	ALTER COLUMN ApellidoM SET NOT NULL,
 	ALTER COLUMN FechaNacimiento SET NOT NULL,
+    ALTER COLUMN Sexo SET NOT NULL,
+    
     ADD CONSTRAINT chk_fecha_nacimiento CHECK (
-        FechaNacimiento >= '1909-01-01' AND 
-        FechaNacimiento <= CURRENT_DATE - INTERVAL '12 years' -- Creo es la única instancia de esto. 
-    ),-- Lo comento igual para ver. "12 years" es para que al menos 12 años desde hoy, ergo no sobre el año calendario
-        -- sino sobre un intervalo de 1 año.
+        FechaNacimiento >= '1909-01-01' AND -- ya falleció :S. Al menos una de las tantas cosas que seguramente influenció
+        FechaNacimiento <= CURRENT_DATE - INTERVAL '3 years' -- Ahora son 3 años mínimo. 
+    ),
 	ADD CONSTRAINT ClienteNombre_valido CHECK (Nombre ~ '^[a-zA-ZáéíóúÁÉÍÓÚüÜñÑ ]+$' AND LENGTH(TRIM(Nombre)) > 0),
 	ADD CONSTRAINT ClienteApellidoP_valido CHECK (ApellidoP ~ '^[a-zA-ZáéíóúÁÉÍÓÚüÜñÑ ]+$' AND LENGTH(TRIM(ApellidoP)) > 0),
-	ADD CONSTRAINT ClienteApellidoM_valido CHECK (ApellidoM ~ '^[a-zA-ZáéíóúÁÉÍÓÚüÜñÑ ]+$' AND LENGTH(TRIM(ApellidoM)) > 0);
+	ADD CONSTRAINT ClienteApellidoM_valido CHECK (ApellidoM ~ '^[a-zA-ZáéíóúÁÉÍÓÚüÜñÑ ]+$' AND LENGTH(TRIM(ApellidoM)) > 0),
+    ADD CONSTRAINT ClienteSexo_valido CHECK (Sexo IN ('M', 'F', 'O')); -- M para masculino, F para femenino, O para no binario/otro. Se prefirió 'O' porque 'N' está muy cerca de 'M'.
 
 -- Comentarios
 
@@ -617,72 +620,39 @@ COMMENT ON COLUMN Cliente.IDCliente IS 'Identificador único del cliente.';
 COMMENT ON COLUMN Cliente.Nombre IS 'Nombre del cliente. Máximo 100 caracteres. Solo letras y espacios.';
 COMMENT ON COLUMN Cliente.ApellidoP IS 'Apellido paterno del cliente. Máximo 100 caracteres. Solo letras y espacios.';
 COMMENT ON COLUMN Cliente.ApellidoM IS 'Apellido materno del cliente. Máximo 100 caracteres. Solo letras y espacios.';
-COMMENT ON COLUMN Cliente.FechaNacimiento IS 'Fecha de nacimiento del cliente. Debe tener al menos 12 años';
+COMMENT ON COLUMN Cliente.FechaNacimiento IS 'Fecha de nacimiento del cliente. Debe tener al menos 3 años';
+COMMENT ON COLUMN Cliente.Sexo IS 'Sexo del cliente. Debe ser "M" (masculino), "F" (femenino) u "O" (no binario/otro).';
 COMMENT ON CONSTRAINT pk_cliente ON Cliente IS 'Llave primaria de la tabla Cliente.';
 COMMENT ON CONSTRAINT IDCliente_Valida ON Cliente IS 'Ve que el ID del cliente sea un número entero positivo.';
-COMMENT ON CONSTRAINT chk_fecha_nacimiento ON Cliente IS 'Ve que la fecha de nacimiento del cliente sea válida y que tenga al menos 12 años.';
+COMMENT ON CONSTRAINT chk_fecha_nacimiento ON Cliente IS 'Ve que la fecha de nacimiento del cliente sea válida y que tenga al menos 3 años.';
 COMMENT ON CONSTRAINT ClienteNombre_valido ON Cliente IS 'Ve que el nombre del cliente contenga solo letras y espacios, y que no esté vacío.';
 COMMENT ON CONSTRAINT ClienteApellidoP_valido ON Cliente IS 'Ve que el apellido paterno del cliente contenga solo letras y espacios, y que no esté vacío.';
 COMMENT ON CONSTRAINT ClienteApellidoM_valido ON Cliente IS 'Ve que el apellido materno del cliente contenga solo letras y espacios, y que no esté vacío.';
-
+COMMENT ON CONSTRAINT ClienteSexo_valido ON Cliente IS 'Ve que el sexo del cliente sea válido, solo "M" (MASCULINO), "F" (FEMENINO) u "O" (NO BINARIO/OTRO).';
 
  -- 17# TARJETA
 CREATE TABLE Tarjeta (
-    NoTarjeta INT
+    NoTarjeta INT,
+    IDCliente INT
 );
 
 ALTER TABLE Tarjeta
     ADD CONSTRAINT Tarjeta_PK PRIMARY KEY (NoTarjeta),
-    ADD CONSTRAINT NoTarjeta_Positivo CHECK (NoTarjeta >= 0);
+    ADD CONSTRAINT NoTarjeta_Positivo CHECK (NoTarjeta >= 0),
+    ALTER COLUMN IDCliente SET NOT NULL,
+    ADD CONSTRAINT uq_tarjeta_cliente UNIQUE (IDCliente),
+    ADD CONSTRAINT fk_tarjeta_cliente FOREIGN KEY (IDCliente)
+        REFERENCES Cliente(IDCliente) ON DELETE CASCADE ON UPDATE RESTRICT;
 
-COMMENT ON TABLE Tarjeta IS 'Tabla que almacena la información de las tarjetas de los clientes.';
-COMMENT ON COLUMN Tarjeta.NoTarjeta IS 'Número de tarjeta único. Debe ser un número entero positivo.';
-COMMENT ON CONSTRAINT Tarjeta_PK ON Tarjeta IS 'Clave primaria de la tabla Tarjeta.';
-COMMENT ON CONSTRAINT NoTarjeta_Positivo ON Tarjeta IS 'Verifica que el número de tarjeta sea un número entero positivo.';
+COMMENT ON TABLE Tarjeta IS 'Tabla que almacena las tarjetas asociadas a los clientes del sistema.';
+COMMENT ON COLUMN Tarjeta.NoTarjeta IS 'Número identificador único de la tarjeta.';
+COMMENT ON COLUMN Tarjeta.IDCliente IS 'Identificador del cliente propietario de la tarjeta.';
+COMMENT ON CONSTRAINT Tarjeta_PK ON Tarjeta IS 'Llave primaria de la tabla Tarjeta.';
+COMMENT ON CONSTRAINT NoTarjeta_Positivo ON Tarjeta IS 'Ve que el número de tarjeta sea un entero no negativo.';
+COMMENT ON CONSTRAINT uq_tarjeta_cliente ON Tarjeta IS 'Garantiza que cada cliente tenga una única tarjeta.';
+COMMENT ON CONSTRAINT fk_tarjeta_cliente ON Tarjeta IS 'Llave foránea que referencia a la tabla Cliente.';
 
- -- 18# PERTENECER
-CREATE TABLE Pertenecer (
-	IDCliente INT,
-	NoTarjeta INT,
-	Nombre VARCHAR(100),
-	ApellidoP VARCHAR(100),
-	ApellidoM VARCHAR(100),
-	FechaNacimiento DATE
-);
-
-ALTER TABLE Pertenecer 
-	ADD CONSTRAINT uq_pertenecer UNIQUE (IDCliente, NoTarjeta), -- aaa
-	ADD CONSTRAINT fk_pertenecer_cliente FOREIGN KEY (IDCliente) 
-		REFERENCES Cliente(IDCliente) ON DELETE CASCADE ON UPDATE RESTRICT,
-	ADD CONSTRAINT fk_pertenecer_tarjeta FOREIGN KEY (NoTarjeta) 
-		REFERENCES Tarjeta(NoTarjeta) ON DELETE CASCADE ON UPDATE RESTRICT,
-	ALTER COLUMN Nombre SET NOT NULL,
-	ADD CONSTRAINT Pertenecer_Nombre_Valido CHECK (Nombre ~'^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]+$' AND LENGTH(TRIM(Nombre)) > 0), -- Corregido regex :3
-	ALTER COLUMN ApellidoP SET NOT NULL,
-	ALTER COLUMN ApellidoM SET NOT NULL,
-	ALTER COLUMN FechaNacimiento SET NOT NULL,
-    ALTER COLUMN IDCliente SET NOT NULL, -- Ahora si no pueden ser nulas xd. 
-    ALTER COLUMN NoTarjeta SET NOT NULL,
-    ADD CONSTRAINT chk_fecha_nacimiento CHECK (
-        FechaNacimiento >= '1909-01-01' AND 
-        FechaNacimiento <= CURRENT_DATE - INTERVAL '12 years'
-    ); 
-
-COMMENT ON TABLE Pertenecer IS 'Tabla que relaciona clientes con sus tarjetas.';
-COMMENT ON COLUMN Pertenecer.IDCliente IS 'Identificador del cliente.';
-COMMENT ON COLUMN Pertenecer.NoTarjeta IS 'Número de tarjeta asociado al cliente.';
-COMMENT ON COLUMN Pertenecer.Nombre IS 'Nombre del cliente. Máximo 100 caracteres. Solo letras y espacios.';
-COMMENT ON COLUMN Pertenecer.ApellidoP IS 'Apellido paterno del cliente. Máximo 100 caracteres. Solo letras y espacios.';
-COMMENT ON COLUMN Pertenecer.ApellidoM IS 'Apellido materno del cliente. Máximo 100 caracteres. Solo letras y espacios.';
-COMMENT ON COLUMN Pertenecer.FechaNacimiento IS 'Fecha de nacimiento del cliente. Debe tener al menos 12 años.';
-
-COMMENT ON CONSTRAINT uq_pertenecer ON Pertenecer IS 'Ve que la combinación de IDCliente y NoTarjeta sea única.';
-COMMENT ON CONSTRAINT fk_pertenecer_cliente ON Pertenecer IS 'Llave foránea que referencia a la tabla Cliente.';
-COMMENT ON CONSTRAINT fk_pertenecer_tarjeta ON Pertenecer IS 'Llave foránea que referencia a la tabla Tarjeta.';
-COMMENT ON CONSTRAINT Pertenecer_Nombre_Valido ON Pertenecer IS 'Ve que el nombre del cliente contenga solo letras y espacios, y que no esté vacío.';
-COMMENT ON CONSTRAINT chk_fecha_nacimiento ON Pertenecer IS 'Ve que la fecha de nacimiento del cliente sea válida y que tenga al menos 12 años.';
-    
- -- 19# CORREO CLIENTE
+ -- 18# CORREO CLIENTE
 CREATE TABLE CorreoCliente (
 	IDCliente INT,
 	CorreoCliente VARCHAR(76)
@@ -705,7 +675,7 @@ COMMENT ON CONSTRAINT pk_correocliente ON CorreoCliente IS 'Llave primaria de la
 COMMENT ON CONSTRAINT fk_correocliente_cliente ON CorreoCliente IS 'Llave foránea que referencia a la tabla Cliente.';
 COMMENT ON CONSTRAINT chk_correo_formato ON CorreoCliente IS 'Verifica que el correo electrónico tenga un formato válido.';
     
- -- 20# TELEFONO CLIENTE
+ -- 19# TELEFONO CLIENTE
 CREATE TABLE TelefonoCliente (
 	IDCliente INT,
 	TelefonoCliente VARCHAR(10)
@@ -726,7 +696,7 @@ COMMENT ON CONSTRAINT chk_telefono_formato ON TelefonoCliente IS 'Verifica que e
 
 
 
--- 21# JUEGO
+-- 20# JUEGO
 CREATE TABLE Juego(
 	IDJuego INT ,
 	Nombre VARCHAR(100) ,
@@ -759,7 +729,7 @@ COMMENT ON CONSTRAINT Nombre_Juego_Minimamente_Valido ON Juego IS 'El nombre del
 COMMENT ON CONSTRAINT Costo_Juego_Valido ON Juego IS 'El costo del juego es un entero no negativo multiplo de 10.';
 COMMENT ON CONSTRAINT Tipo_Juego_Valido ON Juego IS 'El tipo de juego, pertenece a alguno de los tipos válidos.';
 
--- 22# MAQUINA
+-- 21# MAQUINA
 --NOTA
 -- Antes de Máquina debe estar definida Sucursal y Juego 
 CREATE TABLE Maquina(
@@ -811,7 +781,7 @@ COMMENT ON CONSTRAINT Maquina_FK02J ON Maquina IS 'Llave foránea NO. 2 de máqu
 COMMENT ON CONSTRAINT Estado_Maquina_Valido ON Maquina IS 'El estado de la máquina dado, pertenece a uno de los estados válidos.';
 
 
--- 23# PREMIO
+-- 22# PREMIO
 CREATE TABLE Premio(
 	IDPremio INT, 
 	Nombre VARCHAR(100),
@@ -843,8 +813,7 @@ COMMENT ON CONSTRAINT Premio_Rango_Edad_Valido ON Premio IS 'El dominio de los v
 COMMENT ON CONSTRAINT Premio_Valor_Valido ON Premio IS 'El valor Aproximado del premio es positivo y no supera los 10,000$';
 	
 
-
--- 24# REGISTRO PARTIDA
+-- 23# REGISTRO PARTIDA
 
 CREATE TABLE RegistroPartida(
 	IDRegistro INT,
@@ -890,7 +859,7 @@ COMMENT ON CONSTRAINT RegistroPartida_DOM01 ON RegistroPartida IS 'Verifica que 
 COMMENT ON CONSTRAINT RegistroPartida_DOM02 ON RegistroPartida IS 'Verifiva que la fecha de la partida registrada sea válida';
 
 
--- 25# CANJE
+-- 24# CANJE
 -- NOTA
 -- Antes de Canje debe estar Tarjeta y EncargadoPremios
 CREATE TABLE Canje(
@@ -932,7 +901,7 @@ COMMENT ON CONSTRAINT Canje_FK01T ON Canje IS 'Establece la relación entre la t
 COMMENT ON CONSTRAINT Canje_FK02E ON Canje Is 'Establece la relación entre la tabla Canje y EncargadoPremios, Los canjes son realizados por el Encargado de Premios';
 
 	
--- 26# RECARGA
+-- 25# RECARGA
 -- NOTA
 -- Antes de Canje debe estar Tarjeta y Cajero
 CREATE TABLE Recarga(
@@ -984,7 +953,7 @@ COMMENT ON CONSTRAINT Recarga_Monto_Valido ON Recarga IS 'El monto debe ser un v
 COMMENT ON CONSTRAINT Recarga_MetodoAbono_Valido ON Recarga IS 'La forma de pago tiene que corresponder con una de las disponibles';
 
 
--- 27# GUARDAR
+-- 26# GUARDAR
 -- NOTA
 -- Antes de Guardar debe estar Sucursal y Premio.
 CREATE TABLE Guardar (
@@ -1017,7 +986,7 @@ COMMENT ON CONSTRAINT Guardar_FK02P ON Guardar IS 'Llave foránea a la tabla Pre
 
 COMMENT ON CONSTRAINT Guardar_DOM01 ON Guardar IS 'La cantidad inicial de premios debe ser mayor o igual a cero';
 
--- 28# INCLUIR
+-- 27# INCLUIR
 -- NOTA
 -- Antes de Inlcuir debe estar definido Premio y Canje.
 CREATE TABLE Incluir(
@@ -1055,7 +1024,7 @@ COMMENT ON CONSTRAINT Incluir_FK02C ON Incluir IS 'Establece la relación entre 
 COMMENT ON CONSTRAINT Incluir_Cantidad_Valida ON  Incluir IS 'Debe haber al menos un premio pára realizar el Canje';
 
 
--- 29# MANTENIMIENTO
+-- 28# MANTENIMIENTO
 CREATE TABLE Mantenimiento(
 	IDMantenimiento INT,
 	CURPTecnico CHAR(18),
