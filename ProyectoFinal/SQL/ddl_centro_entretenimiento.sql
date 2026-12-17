@@ -926,6 +926,7 @@ ALTER TABLE Recarga
         ON UPDATE CASCADE,
 	ALTER COLUMN Fecha SET NOT NULL,
 	ALTER COLUMN Hora SET NOT NULL,
+	ADD CONSTRAINT Recarga_PK PRIMARY KEY (NoTarjeta, Fecha, Hora),
 	ALTER COLUMN Monto SET NOT NULL,
 	ADD CONSTRAINT Recarga_Monto_Valido CHECK (Monto >= 0 AND Monto % 10 = 0),
 	ALTER COLUMN MetodoAbono SET NOT NULL,
@@ -941,6 +942,7 @@ COMMENT ON COLUMN Recarga.Hora Is 'Hora en la que se realizo la Recarga';
 COMMENT ON COLUMN Recarga.Monto Is 'Total del monto Abonado en la Recarga';
 COMMENT ON COLUMN Recarga.MetodoAbono IS 'Forma de pago durante la recarga. Son Efectivo, Debito, Credito o Paypal';
 
+COMMENT ON CONSTRAINT Recarga_PK ON Recarga IS 'Restricción de Entidad para la tabla Recarga: una tarjeta no puede recibir dos recargas en el mismo instante';
 COMMENT ON CONSTRAINT Recarga_FK01C ON Recarga IS'Establece la relación entre la tabla Recarga y Cajero, La recarga se hace con un Cajero';
 COMMENT ON CONSTRAINT Recarga_FK02T ON Recarga IS'Establece la relación entre la tabla Recarga y Tarejeta, La recarga es abonada a una tarjeta';
 COMMENT ON CONSTRAINT Recarga_Monto_Valido ON Recarga IS 'El monto debe ser un valor positivo multiplo de 10';
@@ -964,6 +966,7 @@ ALTER TABLE Guardar
 	ALTER COLUMN IDSucursal SET NOT NULL,
 	ALTER COLUMN IDPremio SET NOT NULL,
 	ALTER COLUMN CantidadInicial SET NOT NULL,
+	ADD CONSTRAINT Guardar_PK PRIMARY KEY (IDPremio, IDSucursal),
 	ADD CONSTRAINT Guardar_FK01S FOREIGN KEY (IDSucursal) REFERENCES Sucursal(IDSucursal)
 		ON DELETE CASCADE ON UPDATE CASCADE,
 	ADD CONSTRAINT Guardar_FK02P FOREIGN KEY (IDPremio) REFERENCES Premio(IDPremio)
@@ -977,6 +980,7 @@ COMMENT ON COLUMN Guardar.IDSucursal IS 'Identificador de la Sucursal en la que 
 COMMENT ON COLUMN Guardar.IDPremio IS 'Identificador del Premio que se busca guardar';
 COMMENT ON COLUMN Guardar.CantidadInicial IS 'Cantidad de premios que se buscan guardar';
 
+COMMENT ON CONSTRAINT Guardar_PK ON Guardar IS 'Restricción de Entidad para la tabla Guardar: un premio solo puede registrarse una vez por sucursal';
 COMMENT ON CONSTRAINT Guardar_FK01S ON Guardar IS 'Llave foránea a la tabla Sucursal';
 COMMENT ON CONSTRAINT Guardar_FK02P ON Guardar IS 'Llave foránea a la tabla Premio';
 
@@ -993,6 +997,8 @@ CREATE TABLE Incluir(
 
 ALTER TABLE Incluir
 	ALTER COLUMN IDPremio SET NOT NULL,
+	ALTER COLUMN IDCanjeo SET NOT NULL,
+	ADD CONSTRAINT Incluir_PK PRIMARY KEY (IDCanjeo, IDPremio),
 	ADD CONSTRAINT Incluir_FK01P FOREIGN KEY (IDPremio)
 		REFERENCES Premio(IDPremio)
         ON DELETE RESTRICT 
@@ -1011,6 +1017,8 @@ COMMENT ON TABLE Incluir Is 'Tabla que representa que un Canje Incuye un Premio'
 COMMENT ON COLUMN Incluir.IDPremio IS 'Identificador único del premio';
 COMMENT ON COLUMN Incluir.IDCanjeo IS 'Identificador único del Canje';
 COMMENT ON COLUMN Incluir.Cantidad Is 'Cantidad de premios que incluye el Canje';
+
+COMMENT ON CONSTRAINT Incluir_PK ON Incluir IS 'Restricción de Entidad para la tabla Incluir: un premio solo aparece una vez por canje, y Cantidad indica cuántas unidades';
 COMMENT ON CONSTRAINT Incluir_FK01P ON Incluir IS 'Establece la relación entre la tabla Incluye y premio, Un premio es Incluido en un canje';
 COMMENT ON CONSTRAINT Incluir_FK02C ON Incluir IS 'Establece la relación entre la tabla Incluye y canje, Un canje es Incluido para un premio';
 COMMENT ON CONSTRAINT Incluir_Cantidad_Valida ON  Incluir IS 'Debe haber al menos un premio pára realizar el Canje';
