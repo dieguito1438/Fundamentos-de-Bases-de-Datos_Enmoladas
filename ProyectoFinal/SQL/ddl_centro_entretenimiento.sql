@@ -605,7 +605,7 @@ ALTER TABLE Cliente
     ALTER COLUMN Sexo SET NOT NULL,
     
     ADD CONSTRAINT chk_fecha_nacimiento CHECK (
-        FechaNacimiento >= '1909-01-01' AND -- ya falleció :S
+        FechaNacimiento >= '1909-01-01' AND -- ya falleció :S. Al menos una de las tantas cosas que seguramente influenció
         FechaNacimiento <= CURRENT_DATE - INTERVAL '3 years' -- Ahora son 3 años mínimo. 
     ),
 	ADD CONSTRAINT ClienteNombre_valido CHECK (Nombre ~ '^[a-zA-ZáéíóúÁÉÍÓÚüÜñÑ ]+$' AND LENGTH(TRIM(Nombre)) > 0),
