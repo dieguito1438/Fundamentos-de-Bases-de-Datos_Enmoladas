@@ -591,7 +591,8 @@ CREATE TABLE Cliente (
 	Nombre VARCHAR(100),
 	ApellidoP VARCHAR(100),
 	ApellidoM VARCHAR(100),
-	FechaNacimiento DATE
+	FechaNacimiento DATE,
+    Sexo CHAR(1)
 );
 
 ALTER TABLE Cliente 
@@ -601,6 +602,8 @@ ALTER TABLE Cliente
 	ALTER COLUMN ApellidoP SET NOT NULL, 
 	ALTER COLUMN ApellidoM SET NOT NULL,
 	ALTER COLUMN FechaNacimiento SET NOT NULL,
+    ALTER COLUMN Sexo SET NOT NULL,
+    
     ADD CONSTRAINT chk_fecha_nacimiento CHECK (
         FechaNacimiento >= '1909-01-01' AND 
         FechaNacimiento <= CURRENT_DATE - INTERVAL '12 years' -- Creo es la única instancia de esto. 
@@ -608,7 +611,8 @@ ALTER TABLE Cliente
         -- sino sobre un intervalo de 1 año.
 	ADD CONSTRAINT ClienteNombre_valido CHECK (Nombre ~ '^[a-zA-ZáéíóúÁÉÍÓÚüÜñÑ ]+$' AND LENGTH(TRIM(Nombre)) > 0),
 	ADD CONSTRAINT ClienteApellidoP_valido CHECK (ApellidoP ~ '^[a-zA-ZáéíóúÁÉÍÓÚüÜñÑ ]+$' AND LENGTH(TRIM(ApellidoP)) > 0),
-	ADD CONSTRAINT ClienteApellidoM_valido CHECK (ApellidoM ~ '^[a-zA-ZáéíóúÁÉÍÓÚüÜñÑ ]+$' AND LENGTH(TRIM(ApellidoM)) > 0);
+	ADD CONSTRAINT ClienteApellidoM_valido CHECK (ApellidoM ~ '^[a-zA-ZáéíóúÁÉÍÓÚüÜñÑ ]+$' AND LENGTH(TRIM(ApellidoM)) > 0),
+    ADD CONSTRAINT ClienteSexo_valido CHECK (Sexo IN ('M', 'F', 'O')); -- M para masculino, F para femenino, O para no binario/otro. Se prefirió 'O' porque 'N' está muy cerca de 'M'.
 
 -- Comentarios
 
@@ -618,70 +622,30 @@ COMMENT ON COLUMN Cliente.Nombre IS 'Nombre del cliente. Máximo 100 caracteres.
 COMMENT ON COLUMN Cliente.ApellidoP IS 'Apellido paterno del cliente. Máximo 100 caracteres. Solo letras y espacios.';
 COMMENT ON COLUMN Cliente.ApellidoM IS 'Apellido materno del cliente. Máximo 100 caracteres. Solo letras y espacios.';
 COMMENT ON COLUMN Cliente.FechaNacimiento IS 'Fecha de nacimiento del cliente. Debe tener al menos 12 años';
+COMMENT ON COLUMN Cliente.Sexo IS 'Sexo del cliente. Debe ser "M" (masculino), "F" (femenino) u "O" (no binario/otro).';
 COMMENT ON CONSTRAINT pk_cliente ON Cliente IS 'Llave primaria de la tabla Cliente.';
 COMMENT ON CONSTRAINT IDCliente_Valida ON Cliente IS 'Ve que el ID del cliente sea un número entero positivo.';
 COMMENT ON CONSTRAINT chk_fecha_nacimiento ON Cliente IS 'Ve que la fecha de nacimiento del cliente sea válida y que tenga al menos 12 años.';
 COMMENT ON CONSTRAINT ClienteNombre_valido ON Cliente IS 'Ve que el nombre del cliente contenga solo letras y espacios, y que no esté vacío.';
 COMMENT ON CONSTRAINT ClienteApellidoP_valido ON Cliente IS 'Ve que el apellido paterno del cliente contenga solo letras y espacios, y que no esté vacío.';
 COMMENT ON CONSTRAINT ClienteApellidoM_valido ON Cliente IS 'Ve que el apellido materno del cliente contenga solo letras y espacios, y que no esté vacío.';
-
+COMMENT ON CONSTRAINT ClienteSexo_valido ON Cliente IS 'Ve que el sexo del cliente sea válido, solo "M" (MASCULINO), "F" (FEMENINO) u "O" (NO BINARIO/OTRO).';
 
  -- 17# TARJETA
 CREATE TABLE Tarjeta (
-    NoTarjeta INT
+    NoTarjeta INT,
+    IDCliente INT
 );
 
 ALTER TABLE Tarjeta
     ADD CONSTRAINT Tarjeta_PK PRIMARY KEY (NoTarjeta),
-    ADD CONSTRAINT NoTarjeta_Positivo CHECK (NoTarjeta >= 0);
+    ADD CONSTRAINT NoTarjeta_Positivo CHECK (NoTarjeta >= 0),
+    ALTER COLUMN IDCliente SET NOT NULL,
+    ADD CONSTRAINT uq_tarjeta_cliente UNIQUE (IDCliente),
+    ADD CONSTRAINT fk_tarjeta_cliente FOREIGN KEY (IDCliente)
+        REFERENCES Cliente(IDCliente) ON DELETE CASCADE ON UPDATE RESTRICT;
 
-COMMENT ON TABLE Tarjeta IS 'Tabla que almacena la información de las tarjetas de los clientes.';
-COMMENT ON COLUMN Tarjeta.NoTarjeta IS 'Número de tarjeta único. Debe ser un número entero positivo.';
-COMMENT ON CONSTRAINT Tarjeta_PK ON Tarjeta IS 'Clave primaria de la tabla Tarjeta.';
-COMMENT ON CONSTRAINT NoTarjeta_Positivo ON Tarjeta IS 'Verifica que el número de tarjeta sea un número entero positivo.';
 
- -- 18# PERTENECER
-CREATE TABLE Pertenecer (
-	IDCliente INT,
-	NoTarjeta INT,
-	Nombre VARCHAR(100),
-	ApellidoP VARCHAR(100),
-	ApellidoM VARCHAR(100),
-	FechaNacimiento DATE
-);
-
-ALTER TABLE Pertenecer 
-	ADD CONSTRAINT uq_pertenecer UNIQUE (IDCliente, NoTarjeta), -- aaa
-	ADD CONSTRAINT fk_pertenecer_cliente FOREIGN KEY (IDCliente) 
-		REFERENCES Cliente(IDCliente) ON DELETE CASCADE ON UPDATE RESTRICT,
-	ADD CONSTRAINT fk_pertenecer_tarjeta FOREIGN KEY (NoTarjeta) 
-		REFERENCES Tarjeta(NoTarjeta) ON DELETE CASCADE ON UPDATE RESTRICT,
-	ALTER COLUMN Nombre SET NOT NULL,
-	ADD CONSTRAINT Pertenecer_Nombre_Valido CHECK (Nombre ~'^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]+$' AND LENGTH(TRIM(Nombre)) > 0), -- Corregido regex :3
-	ALTER COLUMN ApellidoP SET NOT NULL,
-	ALTER COLUMN ApellidoM SET NOT NULL,
-	ALTER COLUMN FechaNacimiento SET NOT NULL,
-    ALTER COLUMN IDCliente SET NOT NULL, -- Ahora si no pueden ser nulas xd. 
-    ALTER COLUMN NoTarjeta SET NOT NULL,
-    ADD CONSTRAINT chk_fecha_nacimiento CHECK (
-        FechaNacimiento >= '1909-01-01' AND 
-        FechaNacimiento <= CURRENT_DATE - INTERVAL '12 years'
-    ); 
-
-COMMENT ON TABLE Pertenecer IS 'Tabla que relaciona clientes con sus tarjetas.';
-COMMENT ON COLUMN Pertenecer.IDCliente IS 'Identificador del cliente.';
-COMMENT ON COLUMN Pertenecer.NoTarjeta IS 'Número de tarjeta asociado al cliente.';
-COMMENT ON COLUMN Pertenecer.Nombre IS 'Nombre del cliente. Máximo 100 caracteres. Solo letras y espacios.';
-COMMENT ON COLUMN Pertenecer.ApellidoP IS 'Apellido paterno del cliente. Máximo 100 caracteres. Solo letras y espacios.';
-COMMENT ON COLUMN Pertenecer.ApellidoM IS 'Apellido materno del cliente. Máximo 100 caracteres. Solo letras y espacios.';
-COMMENT ON COLUMN Pertenecer.FechaNacimiento IS 'Fecha de nacimiento del cliente. Debe tener al menos 12 años.';
-
-COMMENT ON CONSTRAINT uq_pertenecer ON Pertenecer IS 'Ve que la combinación de IDCliente y NoTarjeta sea única.';
-COMMENT ON CONSTRAINT fk_pertenecer_cliente ON Pertenecer IS 'Llave foránea que referencia a la tabla Cliente.';
-COMMENT ON CONSTRAINT fk_pertenecer_tarjeta ON Pertenecer IS 'Llave foránea que referencia a la tabla Tarjeta.';
-COMMENT ON CONSTRAINT Pertenecer_Nombre_Valido ON Pertenecer IS 'Ve que el nombre del cliente contenga solo letras y espacios, y que no esté vacío.';
-COMMENT ON CONSTRAINT chk_fecha_nacimiento ON Pertenecer IS 'Ve que la fecha de nacimiento del cliente sea válida y que tenga al menos 12 años.';
-    
  -- 19# CORREO CLIENTE
 CREATE TABLE CorreoCliente (
 	IDCliente INT,
