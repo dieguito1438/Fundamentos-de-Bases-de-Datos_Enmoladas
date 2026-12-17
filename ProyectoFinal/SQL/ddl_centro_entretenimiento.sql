@@ -605,10 +605,9 @@ ALTER TABLE Cliente
     ALTER COLUMN Sexo SET NOT NULL,
     
     ADD CONSTRAINT chk_fecha_nacimiento CHECK (
-        FechaNacimiento >= '1909-01-01' AND 
-        FechaNacimiento <= CURRENT_DATE - INTERVAL '12 years' -- Creo es la única instancia de esto. 
-    ),-- Lo comento igual para ver. "12 years" es para que al menos 12 años desde hoy, ergo no sobre el año calendario
-        -- sino sobre un intervalo de 1 año.
+        FechaNacimiento >= '1909-01-01' AND -- ya falleció :S
+        FechaNacimiento <= CURRENT_DATE - INTERVAL '3 years' -- Ahora son 3 años mínimo. 
+    ),
 	ADD CONSTRAINT ClienteNombre_valido CHECK (Nombre ~ '^[a-zA-ZáéíóúÁÉÍÓÚüÜñÑ ]+$' AND LENGTH(TRIM(Nombre)) > 0),
 	ADD CONSTRAINT ClienteApellidoP_valido CHECK (ApellidoP ~ '^[a-zA-ZáéíóúÁÉÍÓÚüÜñÑ ]+$' AND LENGTH(TRIM(ApellidoP)) > 0),
 	ADD CONSTRAINT ClienteApellidoM_valido CHECK (ApellidoM ~ '^[a-zA-ZáéíóúÁÉÍÓÚüÜñÑ ]+$' AND LENGTH(TRIM(ApellidoM)) > 0),
