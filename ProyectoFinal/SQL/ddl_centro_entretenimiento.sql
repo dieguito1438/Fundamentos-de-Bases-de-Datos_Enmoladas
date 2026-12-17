@@ -1011,7 +1011,7 @@ COMMENT ON COLUMN Guardar.IDSucursal IS 'Identificador de la Sucursal en la que 
 COMMENT ON COLUMN Guardar.IDPremio IS 'Identificador del Premio que se busca guardar';
 COMMENT ON COLUMN Guardar.CantidadInicial IS 'Cantidad de premios que se buscan guardar';
 
-COMMENT ON CONSTRAINT Guardar_PK ON Guardar IS 'Restricción de Entidad para la tabla Guardar: un premio solo puede registrarse una vez por sucursal'
+COMMENT ON CONSTRAINT Guardar_PK ON Guardar IS 'Restricción de Entidad para la tabla Guardar: un premio solo puede registrarse una vez por sucursal';
 COMMENT ON CONSTRAINT Guardar_FK01S ON Guardar IS 'Llave foránea a la tabla Sucursal';
 COMMENT ON CONSTRAINT Guardar_FK02P ON Guardar IS 'Llave foránea a la tabla Premio';
 
