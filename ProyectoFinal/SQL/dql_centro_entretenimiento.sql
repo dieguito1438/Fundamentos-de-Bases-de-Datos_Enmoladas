@@ -22,13 +22,13 @@ ORDER BY Sucursal.Nombre, Recargas_Totales DESC;
 
 
 --4. Clientes que han sido VIP
-SELECT Cliente.IDCliente, Cliente.Nombre, Cliente.ApellidoP, Cliente.ApellidoM, ConteoVisitas.Mes AS Mes_Visita, ConteoVisitas.Anio AS Anio_Visita, ((ConteoVisitas.Mes % 12)+ 1) AS Mes_VIP, (ConteoVisitas.Anio + (ConteoVisitas.Mes / 12)) AS Anio_VIP
+SELECT Cliente.IDCliente, Cliente.Nombre, Cliente.ApellidoP, Cliente.ApellidoM, ConteoVisitas.Mes AS Mes_Visita, ConteoVisitas.Anio AS Anio_Visita, ((ConteoVisitas.Mes % 12)+ 1) AS Mes_VIP, (ConteoVisitas.Anio + FLOOR(ConteoVisitas.Mes / 12)) AS Anio_VIP
 FROM (
-	SELECT Tarjeta.NoTarjeta, EXTRACT(MONTH FROM RegistroPartida.Fecha) AS Mes, EXTRACT (YEAR FROM RegistroPartida.Fecha) AS Anio, COUNT(DISTINCT RegistroPartida.Fecha) AS Visitas_Totales
+	SELECT Tarjeta.NoTarjeta, Tarjeta.IDCliente, EXTRACT(MONTH FROM RegistroPartida.Fecha) AS Mes, EXTRACT (YEAR FROM RegistroPartida.Fecha) AS Anio, COUNT(DISTINCT RegistroPartida.Fecha) AS Visitas_Totales
 	FROM RegistroPartida INNER JOIN Tarjeta ON RegistroPartida.NoTarjeta = Tarjeta.NoTarjeta
-	GROUP BY Tarjeta.NoTarjeta, EXTRACT(MONTH FROM RegistroPartida.Fecha), EXTRACT(YEAR FROM RegistroPartida.Fecha)
+	GROUP BY Tarjeta.NoTarjeta,Tarjeta.IDCliente, EXTRACT(MONTH FROM RegistroPartida.Fecha), EXTRACT(YEAR FROM RegistroPartida.Fecha)
 		) AS ConteoVisitas
-INNER JOIN Cliente ON Tarjeta.IDCliente = Cliente.IDCliente
+INNER JOIN Cliente ON ConteoVisitas.IDCliente = Cliente.IDCliente
 WHERE ConteoVisitas.Visitas_Totales >= 10
 ORDER BY Anio_VIP, Mes_VIP, Cliente.Nombre;
 
