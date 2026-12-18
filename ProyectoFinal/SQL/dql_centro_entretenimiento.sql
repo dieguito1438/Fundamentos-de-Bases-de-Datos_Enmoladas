@@ -31,3 +31,64 @@ FROM (
 INNER JOIN Cliente ON Tarjeta.IDCliente = Cliente.IDCliente
 WHERE ConteoVisitas.Visitas_Totales >= 10
 ORDER BY Anio_VIP, Mes_VIP, Cliente.Nombre;
+
+-- 5. Juegos de ritmo o velocidad con costo menor o igual a $30 MXN, junto con sus máquinas instaladas, partidas jugadas e ingresos estimados.
+SELECT
+    j.IDJuego,
+    j.Nombre AS Nombre_Juego,
+    j.TipoJuego,
+    j.Costo,
+    COUNT(DISTINCT m.IDMaquina) AS Maquinas_Instaladas,
+    COUNT(rp.IDRegistro) AS Total_Partidas,
+    COUNT(rp.IDRegistro) * j.Costo AS Ingresos_Estimados
+FROM Juego j
+LEFT JOIN Maquina m ON j.IDJuego = m.IDJuego
+LEFT JOIN RegistroPartida rp ON m.IDMaquina = rp.IDMaquina
+WHERE j.TipoJuego IN ('Ritmo', 'Velocidad')
+  AND j.Costo <= 30
+GROUP BY j.IDJuego, j.Nombre, j.TipoJuego, j.Costo
+ORDER BY j.Costo ASC, Total_Partidas DESC, j.Nombre ASC;
+
+
+-- 6. Premios del rango de edad adulto en categoría media (1,001 a 3,999 puntos), mostrando su valor monetario, puntos requeridos, sucursales con inventario, stock total y unidades canjeadas.
+SELECT
+    p.IDPremio,
+    p.Nombre AS Nombre_Premio,
+    p.ValorAproximado AS valor_monetario,
+    ROUND(p.ValorAproximado * 0.5, 2) AS puntos_requeridos,
+    COUNT(DISTINCT g.IDSucursal) AS Sucursales_Con_Stock,
+    COALESCE(SUM(g.CantidadInicial), 0) AS Stock_Total,
+    COALESCE(
+        (SELECT SUM(i.Cantidad) FROM Incluir i WHERE i.IDPremio = p.IDPremio),
+        0
+    ) AS Unidades_Canjeadas
+FROM Premio p
+LEFT JOIN Guardar g ON p.IDPremio = g.IDPremio
+WHERE p.RangoEdad = 'Adulto'
+  AND (p.ValorAproximado * 0.5) BETWEEN 1001 AND 3999
+GROUP BY p.IDPremio, p.Nombre, p.ValorAproximado
+ORDER BY Unidades_Canjeadas DESC, puntos_requeridos DESC;
+
+
+-- 7. Estado de las máquinas por sucursal (activas, en mantenimiento y fuera de servicio), porcentaje de disponibilidad y total de mantenimientos históricos.
+SELECT
+    s.IDSucursal,
+    s.Nombre AS Nombre_Sucursal,
+    s.Estado,
+    COUNT(DISTINCT m.IDMaquina) AS Total_Maquinas,
+    COUNT(DISTINCT CASE WHEN m.EstadoMaquina = 'Activo' THEN m.IDMaquina END) AS Activas,
+    COUNT(DISTINCT CASE WHEN m.EstadoMaquina = 'Mantenimiento' THEN m.IDMaquina END) AS En_Mantenimiento,
+    COUNT(DISTINCT CASE WHEN m.EstadoMaquina = 'FueraDeServicio' THEN m.IDMaquina END) AS Fuera_De_Servicio,
+    ROUND(
+        100.0 * COUNT(DISTINCT CASE WHEN m.EstadoMaquina = 'Activo' THEN m.IDMaquina END)
+        / NULLIF(COUNT(DISTINCT m.IDMaquina), 0),
+        2
+    ) AS Porcentaje_Disponibilidad,
+    COUNT(DISTINCT mt.IDMantenimiento) AS Total_Mantenimientos
+FROM Sucursal s
+INNER JOIN Maquina m ON s.IDSucursal = m.IDSucursal
+LEFT JOIN Mantenimiento mt ON m.IDMaquina = mt.IDMaquina
+GROUP BY s.IDSucursal, s.Nombre, s.Estado
+ORDER BY Total_Maquinas DESC, Total_Mantenimientos DESC;
+
+
