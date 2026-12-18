@@ -141,3 +141,45 @@ HAVING SUM(rp.Puntuacion) >= ( -- suma de la puntuación por grupo (que es un cl
     ) AS prom
 )
 ORDER BY PuntosAcumulados DESC, VisitasDistintas DESC; -- Mayor puntaje primero, mayor cantidad de visitas después..
+
+-- 9. Clientes que nunca han canjeado un premio y cuyo puntaje acumulado se ubica en el percentil 34 o superior.
+SELECT
+    c.IDCliente,
+    c.Nombre,
+    c.ApellidoP,
+    c.ApellidoM,
+    t.NoTarjeta,
+    pt.TotalPartidas,
+    pt.PuntosAcumulados
+FROM Cliente AS c
+INNER JOIN Tarjeta AS t ON c.IDCliente = t.IDCliente 
+INNER JOIN ( -- Join de Cliente-Tarjeta con su total de partidas y puntaje acumulado
+    SELECT
+        NoTarjeta,
+        COUNT(*) AS TotalPartidas, 
+        SUM(Puntuacion) AS PuntosAcumulados
+    FROM RegistroPartida
+    GROUP BY NoTarjeta
+) AS pt ON t.NoTarjeta = pt.NoTarjeta
+WHERE NOT EXISTS ( -- (donde) No existe canjeo por NoTarjeta
+    SELECT ca.IDCanjeo
+    FROM Canje AS ca
+    WHERE ca.NoTarjeta = t.NoTarjeta
+)
+AND pt.PuntosAcumulados >= ( -- Y que tambien, comparado contra el puntaje frontera del percentil 34
+    SELECT MAX(bajos.Puntos) -- El puntaje maximo del 34% inferior es el borde
+    FROM ( -- Puntos por tarjeta, solo el 0.34 del total de las tarjetas
+        SELECT SUM(Puntuacion) AS Puntos
+        FROM RegistroPartida
+        GROUP BY NoTarjeta
+        ORDER BY Puntos ASC
+        LIMIT ( -- Solo la cantidad de tarjetas que representa el 34% del total de jugadores
+            SELECT (COUNT(*) * 0.34)::INT
+            FROM (
+                SELECT DISTINCT NoTarjeta
+                FROM RegistroPartida
+            ) AS total_jugadores
+        )
+    ) AS bajos
+)
+ORDER BY pt.PuntosAcumulados DESC;
