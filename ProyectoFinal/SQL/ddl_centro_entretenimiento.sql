@@ -884,7 +884,7 @@ ALTER TABLE Canje
         ON DELETE RESTRICT 
         ON UPDATE CASCADE,
 	ALTER COLUMN Fecha SET NOT NULL, 
-	ADD CONSTRAINT Canje_Validacion_Fecha CHECK (Fecha <= CURRENT_DATE);
+	ADD CONSTRAINT Canje_Validacion_Fecha CHECK (Fecha <= CURRENT_DATE),
 	ALTER COLUMN Hora SET NOT NULL;
     
 --Comentarios
