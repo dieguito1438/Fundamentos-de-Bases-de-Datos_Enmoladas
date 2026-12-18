@@ -91,4 +91,53 @@ LEFT JOIN Mantenimiento mt ON m.IDMaquina = mt.IDMaquina
 GROUP BY s.IDSucursal, s.Nombre, s.Estado
 ORDER BY Total_Maquinas DESC, Total_Mantenimientos DESC;
 
-
+-- 8. Clientes con puntuación acumulada mayor o igual al promedio general, sus visitas distintas y gasto en juegos.
+SELECT
+    c.IDCliente,
+    c.Nombre,
+    c.ApellidoP,
+    c.ApellidoM,
+    c.Sexo,
+    c.FechaNacimiento,
+    t.NoTarjeta,
+    COUNT(rp.IDRegistro) AS TotalPartidas,
+    v.VisitasDistintas,
+    SUM(rp.Puntuacion) AS PuntosAcumulados,
+    SUM(j.Costo) AS GastoTotalJuegos
+FROM Cliente AS c 
+INNER JOIN Tarjeta AS t ON c.IDCliente = t.IDCliente
+INNER JOIN RegistroPartida AS rp ON t.NoTarjeta = rp.NoTarjeta
+INNER JOIN Maquina AS m ON rp.IDMaquina = m.IDMaquina
+INNER JOIN Juego AS j ON m.IDJuego = j.IDJuego
+INNER JOIN ( 
+    select -- Visitas por tarjeta
+        vis.NoTarjeta,
+        COUNT(*) AS VisitasDistintas
+    FROM ( -- Si alguien juega 10 veces el mismo día el mismo lugar, no son visitas diferentes
+        SELECT distinct -- Diferentes:
+            rp2.NoTarjeta,
+            m2.IDSucursal,
+            rp2.Fecha
+        FROM RegistroPartida AS rp2
+        INNER JOIN Maquina AS m2 ON rp2.IDMaquina = m2.IDMaquina
+    ) AS vis 
+    GROUP BY vis.NoTarjeta -- Para la cuenta
+) AS v ON t.NoTarjeta = v.NoTarjeta -- Join de visitas diferentes por tarjeta con el resto, por NoTarjeta
+GROUP BY 
+    c.IDCliente,
+    c.Nombre,
+    c.ApellidoP,
+    c.ApellidoM,
+    c.Sexo,
+    c.FechaNacimiento,
+    t.NoTarjeta,
+    v.VisitasDistintas
+HAVING SUM(rp.Puntuacion) >= ( -- suma de la puntuación por grupo (que es un cliente individual junto con sus visitas)
+    SELECT AVG(prom.PuntosTarjeta) -- Promedio de todos los puntajes por NoTarjeta
+    FROM ( -- columna con puntajes por NoTarjeta 
+        SELECT SUM(Puntuacion) AS PuntosTarjeta
+        FROM RegistroPartida
+        GROUP BY NoTarjeta
+    ) AS prom
+)
+ORDER BY PuntosAcumulados DESC, VisitasDistintas DESC; -- Mayor puntaje primero, mayor cantidad de visitas después..

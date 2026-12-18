@@ -20628,7 +20628,7 @@ insert into TelefonoCliente (IDCliente, TelefonoCliente) values (561, '845596020
 insert into TelefonoCliente (IDCliente, TelefonoCliente) values (562, '1725481950');
 insert into TelefonoCliente (IDCliente, TelefonoCliente) values (563, '3526917958');
 insert into TelefonoCliente (IDCliente, TelefonoCliente) values (564, '1778000278');
-insert into TelefonoCliente (IDCliente, TelefonoCliente) values (565, '5660499');
+insert into TelefonoCliente (IDCliente, TelefonoCliente) values (565, '5660499456');
 insert into TelefonoCliente (IDCliente, TelefonoCliente) values (566, '8669812452');
 insert into TelefonoCliente (IDCliente, TelefonoCliente) values (567, '3837599773');
 insert into TelefonoCliente (IDCliente, TelefonoCliente) values (568, '6543425051');
