@@ -183,3 +183,37 @@ AND pt.PuntosAcumulados >= ( -- Y que tambien, comparado contra el puntaje front
     ) AS bajos
 )
 ORDER BY pt.PuntosAcumulados DESC;
+
+-- 10. Porcentaje de recargas realizadas mediante PayPal por cliente, comisión estimada y monto neto recibido.
+SELECT
+    c.IDCliente,
+    c.Nombre,
+    c.ApellidoP,
+    c.ApellidoM,
+    t.NoTarjeta,
+    tot.TotalRecargas,
+    pp.RecargasPayPal,
+    (pp.RecargasPayPal * 100.0 / tot.TotalRecargas)::NUMERIC(5,2) AS PorcentajePayPal, -- Porcentaje de recargas realizadas mediante PayPal
+    pp.MontoPayPal,
+    pp.ComisionPayPal,
+    (pp.MontoPayPal - pp.ComisionPayPal)::NUMERIC(10,2) AS MontoNetoPayPal -- Diferencia entre el monto total recargado por PayPal y la comisión estimada
+FROM Cliente AS c
+INNER JOIN Tarjeta AS t ON c.IDCliente = t.IDCliente -- Join de Cliente con Tarjeta
+INNER JOIN ( -- Subconsulta para obtener el total de recargas por tarjeta
+    SELECT
+        NoTarjeta,
+        COUNT(*) AS TotalRecargas
+    FROM Recarga
+    GROUP BY NoTarjeta
+) AS tot ON t.NoTarjeta = tot.NoTarjeta -- Join con el total de recargas por tarjeta
+INNER JOIN ( -- Subconsulta para obtener el total de recargas realizadas mediante PayPal por tarjeta, junto con el monto total y la comisión estimada
+    SELECT 
+        NoTarjeta,
+        COUNT(*) AS RecargasPayPal,
+        SUM(Monto) AS MontoPayPal,
+        SUM(Monto * 0.0395 + 4.00)::NUMERIC(10,2) AS ComisionPayPal -- Comisión estimada de PayPal (3.95% + $4.00 MXN)
+    FROM Recarga
+    WHERE MetodoAbono = 'Paypal'
+    GROUP BY NoTarjeta
+) AS pp ON t.NoTarjeta = pp.NoTarjeta -- Join con el total de recargas realizadas mediante PayPal por tarjeta
+ORDER BY PorcentajePayPal DESC, pp.ComisionPayPal DESC;
