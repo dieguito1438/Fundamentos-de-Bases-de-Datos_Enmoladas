@@ -25,9 +25,161 @@ ORDER BY Sucursal.Nombre, Recargas_Totales DESC;
 SELECT Cliente.IDCliente, Cliente.Nombre, Cliente.ApellidoP, Cliente.ApellidoM, ConteoVisitas.Mes AS Mes_Visita, ConteoVisitas.Anio AS Anio_Visita, ((ConteoVisitas.Mes % 12)+ 1) AS Mes_VIP, (ConteoVisitas.Anio + (ConteoVisitas.Mes / 12)) AS Anio_VIP
 FROM (
 	SELECT Tarjeta.NoTarjeta, EXTRACT(MONTH FROM RegistroPartida.Fecha) AS Mes, EXTRACT (YEAR FROM RegistroPartida.Fecha) AS Anio, COUNT(DISTINCT RegistroPartida.Fecha) AS Visitas_Totales
-	FROM RegistroPartida INNER JOIN Tarjeta ON RegistroPartida.NoTarjeta = Tarjeta.NoTarjeta INNER JOIN Pertenecer ON Tarjeta.NoTarjeta = Pertenecer.NoTarjeta
+	FROM RegistroPartida INNER JOIN Tarjeta ON RegistroPartida.NoTarjeta = Tarjeta.NoTarjeta
 	GROUP BY Tarjeta.NoTarjeta, EXTRACT(MONTH FROM RegistroPartida.Fecha), EXTRACT(YEAR FROM RegistroPartida.Fecha)
 		) AS ConteoVisitas
-INNER JOIN Pertenecer ON ConteoVisitas.NoTarjeta = Pertenecer.NoTarjeta INNER JOIN Cliente ON Pertenecer.IDCliente = Cliente.IDCliente
+INNER JOIN Cliente ON Tarjeta.IDCliente = Cliente.IDCliente
 WHERE ConteoVisitas.Visitas_Totales >= 10
 ORDER BY Anio_VIP, Mes_VIP, Cliente.Nombre;
+
+-- 5. Juegos de ritmo o velocidad con costo menor o igual a $30 MXN, junto con sus máquinas instaladas, partidas jugadas e ingresos estimados.
+SELECT
+    j.IDJuego,
+    j.Nombre AS Nombre_Juego,
+    j.TipoJuego,
+    j.Costo,
+    COUNT(DISTINCT m.IDMaquina) AS Maquinas_Instaladas,
+    COUNT(rp.IDRegistro) AS Total_Partidas,
+    COUNT(rp.IDRegistro) * j.Costo AS Ingresos_Estimados
+FROM Juego j
+LEFT JOIN Maquina m ON j.IDJuego = m.IDJuego
+LEFT JOIN RegistroPartida rp ON m.IDMaquina = rp.IDMaquina
+WHERE j.TipoJuego IN ('Ritmo', 'Velocidad')
+  AND j.Costo <= 30
+GROUP BY j.IDJuego, j.Nombre, j.TipoJuego, j.Costo
+ORDER BY j.Costo ASC, Total_Partidas DESC, j.Nombre ASC;
+
+
+-- 6. Premios del rango de edad adulto en categoría media (1,001 a 3,999 puntos), mostrando su valor monetario, puntos requeridos, sucursales con inventario, stock total y unidades canjeadas.
+SELECT
+    p.IDPremio,
+    p.Nombre AS Nombre_Premio,
+    p.ValorAproximado AS valor_monetario,
+    ROUND(p.ValorAproximado * 0.5, 2) AS puntos_requeridos,
+    COUNT(DISTINCT g.IDSucursal) AS Sucursales_Con_Stock,
+    COALESCE(SUM(g.CantidadInicial), 0) AS Stock_Total,
+    COALESCE(
+        (SELECT SUM(i.Cantidad) FROM Incluir i WHERE i.IDPremio = p.IDPremio),
+        0
+    ) AS Unidades_Canjeadas
+FROM Premio p
+LEFT JOIN Guardar g ON p.IDPremio = g.IDPremio
+WHERE p.RangoEdad = 'Adulto'
+  AND (p.ValorAproximado * 0.5) BETWEEN 1001 AND 3999
+GROUP BY p.IDPremio, p.Nombre, p.ValorAproximado
+ORDER BY Unidades_Canjeadas DESC, puntos_requeridos DESC;
+
+
+-- 7. Estado de las máquinas por sucursal (activas, en mantenimiento y fuera de servicio), porcentaje de disponibilidad y total de mantenimientos históricos.
+SELECT
+    s.IDSucursal,
+    s.Nombre AS Nombre_Sucursal,
+    s.Estado,
+    COUNT(DISTINCT m.IDMaquina) AS Total_Maquinas,
+    COUNT(DISTINCT CASE WHEN m.EstadoMaquina = 'Activo' THEN m.IDMaquina END) AS Activas,
+    COUNT(DISTINCT CASE WHEN m.EstadoMaquina = 'Mantenimiento' THEN m.IDMaquina END) AS En_Mantenimiento,
+    COUNT(DISTINCT CASE WHEN m.EstadoMaquina = 'FueraDeServicio' THEN m.IDMaquina END) AS Fuera_De_Servicio,
+    ROUND(
+        100.0 * COUNT(DISTINCT CASE WHEN m.EstadoMaquina = 'Activo' THEN m.IDMaquina END)
+        / NULLIF(COUNT(DISTINCT m.IDMaquina), 0),
+        2
+    ) AS Porcentaje_Disponibilidad,
+    COUNT(DISTINCT mt.IDMantenimiento) AS Total_Mantenimientos
+FROM Sucursal s
+INNER JOIN Maquina m ON s.IDSucursal = m.IDSucursal
+LEFT JOIN Mantenimiento mt ON m.IDMaquina = mt.IDMaquina
+GROUP BY s.IDSucursal, s.Nombre, s.Estado
+ORDER BY Total_Maquinas DESC, Total_Mantenimientos DESC;
+
+-- 8. Clientes con puntuación acumulada mayor o igual al promedio general, sus visitas distintas y gasto en juegos.
+SELECT
+    c.IDCliente,
+    c.Nombre,
+    c.ApellidoP,
+    c.ApellidoM,
+    c.Sexo,
+    c.FechaNacimiento,
+    t.NoTarjeta,
+    COUNT(rp.IDRegistro) AS TotalPartidas,
+    v.VisitasDistintas,
+    SUM(rp.Puntuacion) AS PuntosAcumulados,
+    SUM(j.Costo) AS GastoTotalJuegos
+FROM Cliente AS c 
+INNER JOIN Tarjeta AS t ON c.IDCliente = t.IDCliente
+INNER JOIN RegistroPartida AS rp ON t.NoTarjeta = rp.NoTarjeta
+INNER JOIN Maquina AS m ON rp.IDMaquina = m.IDMaquina
+INNER JOIN Juego AS j ON m.IDJuego = j.IDJuego
+INNER JOIN ( 
+    select -- Visitas por tarjeta
+        vis.NoTarjeta,
+        COUNT(*) AS VisitasDistintas
+    FROM ( -- Si alguien juega 10 veces el mismo día el mismo lugar, no son visitas diferentes
+        SELECT distinct -- Diferentes:
+            rp2.NoTarjeta,
+            m2.IDSucursal,
+            rp2.Fecha
+        FROM RegistroPartida AS rp2
+        INNER JOIN Maquina AS m2 ON rp2.IDMaquina = m2.IDMaquina
+    ) AS vis 
+    GROUP BY vis.NoTarjeta -- Para la cuenta
+) AS v ON t.NoTarjeta = v.NoTarjeta -- Join de visitas diferentes por tarjeta con el resto, por NoTarjeta
+GROUP BY 
+    c.IDCliente,
+    c.Nombre,
+    c.ApellidoP,
+    c.ApellidoM,
+    c.Sexo,
+    c.FechaNacimiento,
+    t.NoTarjeta,
+    v.VisitasDistintas
+HAVING SUM(rp.Puntuacion) >= ( -- suma de la puntuación por grupo (que es un cliente individual junto con sus visitas)
+    SELECT AVG(prom.PuntosTarjeta) -- Promedio de todos los puntajes por NoTarjeta
+    FROM ( -- columna con puntajes por NoTarjeta 
+        SELECT SUM(Puntuacion) AS PuntosTarjeta
+        FROM RegistroPartida
+        GROUP BY NoTarjeta
+    ) AS prom
+)
+ORDER BY PuntosAcumulados DESC, VisitasDistintas DESC; -- Mayor puntaje primero, mayor cantidad de visitas después..
+
+-- 9. Clientes que nunca han canjeado un premio y cuyo puntaje acumulado se ubica en el percentil 34 o superior.
+SELECT
+    c.IDCliente,
+    c.Nombre,
+    c.ApellidoP,
+    c.ApellidoM,
+    t.NoTarjeta,
+    pt.TotalPartidas,
+    pt.PuntosAcumulados
+FROM Cliente AS c
+INNER JOIN Tarjeta AS t ON c.IDCliente = t.IDCliente 
+INNER JOIN ( -- Join de Cliente-Tarjeta con su total de partidas y puntaje acumulado
+    SELECT
+        NoTarjeta,
+        COUNT(*) AS TotalPartidas, 
+        SUM(Puntuacion) AS PuntosAcumulados
+    FROM RegistroPartida
+    GROUP BY NoTarjeta
+) AS pt ON t.NoTarjeta = pt.NoTarjeta
+WHERE NOT EXISTS ( -- (donde) No existe canjeo por NoTarjeta
+    SELECT ca.IDCanjeo
+    FROM Canje AS ca
+    WHERE ca.NoTarjeta = t.NoTarjeta
+)
+AND pt.PuntosAcumulados >= ( -- Y que tambien, comparado contra el puntaje frontera del percentil 34
+    SELECT MAX(bajos.Puntos) -- El puntaje maximo del 34% inferior es el borde
+    FROM ( -- Puntos por tarjeta, solo el 0.34 del total de las tarjetas
+        SELECT SUM(Puntuacion) AS Puntos
+        FROM RegistroPartida
+        GROUP BY NoTarjeta
+        ORDER BY Puntos ASC
+        LIMIT ( -- Solo la cantidad de tarjetas que representa el 34% del total de jugadores
+            SELECT (COUNT(*) * 0.34)::INT
+            FROM (
+                SELECT DISTINCT NoTarjeta
+                FROM RegistroPartida
+            ) AS total_jugadores
+        )
+    ) AS bajos
+)
+ORDER BY pt.PuntosAcumulados DESC;
