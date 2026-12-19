@@ -303,3 +303,25 @@ select Sucursal.IDSucursal,
 from Recarga inner join Cajero on Recarga.curpcajero  = Cajero.curpcajero inner join Sucursal on Cajero.IDSucursal = Sucursal.IDSucursal
 group by Sucursal.idsucursal, Sucursal.nombre , EXTRACT(year from Recarga.Fecha), EXTRACT(month from Recarga.Fecha)
 order by Anio, Mes, Monto_Total_Recaudado_Por_Sucursal desc;
+
+-- 14. Consulta Sucursales con mayor actividad de recargas por periodo mensual, el monto recaudado total, el número de recargas totales en cada sucursal y el porcentaje que representa a nivel global
+SELECT Sucursal.IDSucursal, 
+	Sucursal.Nombre AS Nombre_Sucursal, 
+	EXTRACT(YEAR FROM Recarga.Fecha) AS Anio, 
+	EXTRACT(MONTH FROM Recarga.Fecha) AS Mes, 
+	COUNT(*) AS Total_Recargas_Por_Sucursal, 
+	SUM(Recarga.Monto) AS Monto_Total_Recaudado_Por_Sucursal, 
+	
+	ROUND(
+		SUM(Recarga.Monto) * 100.0 / 
+		( 
+			SELECT SUM(r.Monto)
+			FROM Recarga r
+			WHERE EXTRACT(YEAR FROM r.Fecha) = EXTRACT(YEAR FROM MIN(Recarga.Fecha)) 
+			AND
+			EXTRACT(MONTH FROM r.Fecha) = EXTRACT(MONTH FROM MIN(Recarga.Fecha))
+		), 2
+	) AS Porcentaje_Recaudacion_Total_Global
+FROM Recarga INNER JOIN Cajero ON Recarga.curpcajero  = Cajero.curpcajero INNER JOIN Sucursal ON Cajero.IDSucursal = Sucursal.IDSucursal
+GROUP BY Sucursal.idsucursal, Sucursal.nombre , EXTRACT(YEAR FROM Recarga.Fecha), EXTRACT(MONTH FROM Recarga.Fecha)
+ORDER BY Anio, Mes, Monto_Total_Recaudado_Por_Sucursal DESC;
