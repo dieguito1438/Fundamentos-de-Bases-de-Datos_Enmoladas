@@ -21,18 +21,8 @@ GROUP BY Sucursal.IDSucursal, Sucursal.Nombre, Recarga.MetodoAbono
 ORDER BY Sucursal.Nombre, Recargas_Totales DESC;
 
 
---4. Clientes que han sido VIP
-SELECT Cliente.IDCliente, Cliente.Nombre, Cliente.ApellidoP, Cliente.ApellidoM, ConteoVisitas.Mes AS Mes_Visita, ConteoVisitas.Anio AS Anio_Visita, ((ConteoVisitas.Mes % 12)+ 1) AS Mes_VIP, (ConteoVisitas.Anio + FLOOR(ConteoVisitas.Mes / 12)) AS Anio_VIP
-FROM (
-	SELECT Tarjeta.NoTarjeta, Tarjeta.IDCliente, EXTRACT(MONTH FROM RegistroPartida.Fecha) AS Mes, EXTRACT (YEAR FROM RegistroPartida.Fecha) AS Anio, COUNT(DISTINCT RegistroPartida.Fecha) AS Visitas_Totales
-	FROM RegistroPartida INNER JOIN Tarjeta ON RegistroPartida.NoTarjeta = Tarjeta.NoTarjeta
-	GROUP BY Tarjeta.NoTarjeta,Tarjeta.IDCliente, EXTRACT(MONTH FROM RegistroPartida.Fecha), EXTRACT(YEAR FROM RegistroPartida.Fecha)
-		) AS ConteoVisitas
-INNER JOIN Cliente ON ConteoVisitas.IDCliente = Cliente.IDCliente
-WHERE ConteoVisitas.Visitas_Totales >= 10
-ORDER BY Anio_VIP, Mes_VIP, Cliente.Nombre;
 
--- 5. Juegos de ritmo o velocidad con costo menor o igual a $30 MXN, junto con sus máquinas instaladas, partidas jugadas e ingresos estimados.
+-- 4. Juegos de ritmo o velocidad con costo menor o igual a $30 MXN, junto con sus máquinas instaladas, partidas jugadas e ingresos estimados.
 SELECT
     j.IDJuego,
     j.Nombre AS Nombre_Juego,
@@ -50,7 +40,7 @@ GROUP BY j.IDJuego, j.Nombre, j.TipoJuego, j.Costo
 ORDER BY j.Costo ASC, Total_Partidas DESC, j.Nombre ASC;
 
 
--- 6. Premios del rango de edad adulto en categoría media (1,001 a 3,999 puntos), mostrando su valor monetario, puntos requeridos, sucursales con inventario, stock total y unidades canjeadas.
+-- 5. Premios del rango de edad adulto en categoría media (1,001 a 3,999 puntos), mostrando su valor monetario, puntos requeridos, sucursales con inventario, stock total y unidades canjeadas.
 SELECT
     p.IDPremio,
     p.Nombre AS Nombre_Premio,
@@ -70,7 +60,7 @@ GROUP BY p.IDPremio, p.Nombre, p.ValorAproximado
 ORDER BY Unidades_Canjeadas DESC, puntos_requeridos DESC;
 
 
--- 7. Estado de las máquinas por sucursal (activas, en mantenimiento y fuera de servicio), porcentaje de disponibilidad y total de mantenimientos históricos.
+-- 6. Estado de las máquinas por sucursal (activas, en mantenimiento y fuera de servicio), porcentaje de disponibilidad y total de mantenimientos históricos.
 SELECT
     s.IDSucursal,
     s.Nombre AS Nombre_Sucursal,
@@ -91,7 +81,7 @@ LEFT JOIN Mantenimiento mt ON m.IDMaquina = mt.IDMaquina
 GROUP BY s.IDSucursal, s.Nombre, s.Estado
 ORDER BY Total_Maquinas DESC, Total_Mantenimientos DESC;
 
--- 8. Clientes con puntuación acumulada mayor o igual al promedio general, sus visitas distintas y gasto en juegos.
+-- 7. Clientes con puntuación acumulada mayor o igual al promedio general, sus visitas distintas y gasto en juegos.
 SELECT
     c.IDCliente,
     c.Nombre,
@@ -142,7 +132,7 @@ HAVING SUM(rp.Puntuacion) >= ( -- suma de la puntuación por grupo (que es un cl
 )
 ORDER BY PuntosAcumulados DESC, VisitasDistintas DESC; -- Mayor puntaje primero, mayor cantidad de visitas después..
 
--- 9. Clientes que nunca han canjeado un premio y cuyo puntaje acumulado se ubica en el percentil 34 o superior.
+-- 8. Clientes que nunca han canjeado un premio y cuyo puntaje acumulado se ubica en el percentil 34 o superior.
 SELECT
     c.IDCliente,
     c.Nombre,
@@ -184,7 +174,7 @@ AND pt.PuntosAcumulados >= ( -- Y que tambien, comparado contra el puntaje front
 )
 ORDER BY pt.PuntosAcumulados DESC;
 
--- 10. Porcentaje de recargas realizadas mediante PayPal por cliente, comisión estimada y monto neto recibido.
+-- 9. Porcentaje de recargas realizadas mediante PayPal por cliente, comisión estimada y monto neto recibido.
 SELECT
     c.IDCliente,
     c.Nombre,
@@ -217,3 +207,77 @@ INNER JOIN ( -- Subconsulta para obtener el total de recargas realizadas mediant
     GROUP BY NoTarjeta
 ) AS pp ON t.NoTarjeta = pp.NoTarjeta -- Join con el total de recargas realizadas mediante PayPal por tarjeta
 ORDER BY PorcentajePayPal DESC, pp.ComisionPayPal DESC;
+
+-- 10. Los Tecnicos con el mayor número de mantenimeintos realizados y sus areas de especialidad.
+SELECT
+    t.CURPTecnico,
+    t.IDSucursal,
+    t.NombreTecnico,
+    t.ApellidoPaternoTecnico,
+    t.ApellidoMaternoTecnico,
+    t.Especialidad,
+    COUNT(m.IDMantenimiento) AS total_mantenimientos
+FROM Tecnico t
+LEFT JOIN Mantenimiento m
+    ON m.CURPTecnico = t.CURPTecnico
+GROUP BY
+    t.CURPTecnico,
+    t.IDSucursal,
+    t.NombreTecnico,
+    t.ApellidoPaternoTecnico,
+    t.ApellidoMaternoTecnico,
+    t.Especialidad
+ORDER BY
+    total_mantenimientos DESC,
+    t.ApellidoPaternoTecnico ASC,
+    t.NombreTecnico ASC;
+
+
+
+-- 11. Los premios más vendidos en todas las sucursales y la ganancia obtenida por cada uno de ellos.
+SELECT 
+	p.IDPremio,
+	p.Nombre,
+	p.ValorAproximado,
+	count(i.IDPremio) * p.ValorAproximado AS total_ganancia
+FROM Premio p
+LEFT JOIN Incluir i
+    ON i.IDPremio = p.IDPremio 
+ GROUP BY
+ 	p.IDPremio,
+	p.Nombre,
+	p.ValorAproximado
+ORDER BY
+	total_ganancia DESC,
+	p.Nombre ASC;
+
+-- 12.  Las sucursales con el mayor porcentaje del presupuesto (total) destinado al sueldo de los empleados.
+SELECT
+    s.IDSucursal,
+    s.Nombre AS nombre_sucursal,
+    COALESCE(emp.total_sueldos, 0) AS total_sueldos,
+    ROUND(
+        COALESCE(emp.total_sueldos, 0) * 100.0 /
+        NULLIF(SUM(COALESCE(emp.total_sueldos, 0)) OVER (), 0),
+        2
+    ) AS porcentaje_del_total_sueldos
+FROM Sucursal s
+LEFT JOIN (
+    SELECT
+        IDSucursal,
+        SUM(Salario) AS total_sueldos
+    FROM (
+        SELECT IDSucursal, SalarioGerente AS Salario FROM Gerente
+        UNION ALL
+        SELECT IDSucursal, SalarioEncPremios AS Salario FROM EncargadoPremios
+        UNION ALL
+        SELECT IDSucursal, SalarioCajero AS Salario FROM Cajero
+        UNION ALL
+        SELECT IDSucursal, SalarioTecnico AS Salario FROM Tecnico
+    ) todos_empleados
+    GROUP BY IDSucursal
+) emp
+    ON emp.IDSucursal = s.IDSucursal
+ORDER BY
+    COALESCE(emp.total_sueldos, 0) DESC,
+    s.IDSucursal ASC;
