@@ -248,7 +248,7 @@ DECLARE
     totalRecargas INT;
     totalGastado INT;
 BEGIN
-    SELECT COALESCE(SUM(Monto), 0) INTO total_recargas
+    SELECT COALESCE(SUM(Monto), 0) INTO totalRecargas
     FROM Recarga
     WHERE NoTajeta = noTarjeta;
 
