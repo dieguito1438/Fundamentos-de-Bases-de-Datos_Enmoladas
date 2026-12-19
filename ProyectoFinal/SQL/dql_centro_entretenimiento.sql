@@ -283,28 +283,6 @@ ORDER BY
     s.IDSucursal ASC;
 
 -- 13. Consulta Sucursales con mayor actividad de recargas por periodo mensual, y el monto recaudado total, el número de recargas totales en cada sucursal y el porcentaje que representan a nivel global
-select Sucursal.IDSucursal, 
-	Sucursal.Nombre as Nombre_Sucursal, 
-	EXTRACT(year from Recarga.Fecha) as Anio, 
-	EXTRACT(month from Recarga.Fecha) as Mes, 
-	COUNT(*) as Total_Recargas_Por_Sucursal, 
-	SUM(Recarga.Monto) as Monto_Total_Recaudado_Por_Sucursal, 
-	
-	ROUND(
-		SUM(Recarga.Monto) * 100.0 / 
-		( 
-			select SUM(r.Monto)
-			from Recarga r
-			where extract(year from r.Fecha) = EXTRACT(year from MIN(Recarga.Fecha)) 
-			and
-			EXTRACT(month from r.Fecha) = EXTRACT(month from MIN(Recarga.Fecha))
-		), 2
-	) as Porcentaje_Recaudacion_Total
-from Recarga inner join Cajero on Recarga.curpcajero  = Cajero.curpcajero inner join Sucursal on Cajero.IDSucursal = Sucursal.IDSucursal
-group by Sucursal.idsucursal, Sucursal.nombre , EXTRACT(year from Recarga.Fecha), EXTRACT(month from Recarga.Fecha)
-order by Anio, Mes, Monto_Total_Recaudado_Por_Sucursal desc;
-
--- 14. Consulta Sucursales con mayor actividad de recargas por periodo mensual, el monto recaudado total, el número de recargas totales en cada sucursal y el porcentaje que representa a nivel global
 SELECT Sucursal.IDSucursal, 
 	Sucursal.Nombre AS Nombre_Sucursal, 
 	EXTRACT(YEAR FROM Recarga.Fecha) AS Anio, 
@@ -325,3 +303,51 @@ SELECT Sucursal.IDSucursal,
 FROM Recarga INNER JOIN Cajero ON Recarga.curpcajero  = Cajero.curpcajero INNER JOIN Sucursal ON Cajero.IDSucursal = Sucursal.IDSucursal
 GROUP BY Sucursal.idsucursal, Sucursal.nombre , EXTRACT(YEAR FROM Recarga.Fecha), EXTRACT(MONTH FROM Recarga.Fecha)
 ORDER BY Anio, Mes, Monto_Total_Recaudado_Por_Sucursal DESC;
+
+-- 14. -- Consulta: Sucursales con menor cantidad de visitas en un mes
+-- Obtiene las sucursales cuyo número de visitas (clientes únicos por día)
+-- durante noviembre de 2026 fue menor o igual al promedio de la cadena.
+SELECT
+    s.IDSucursal,
+    s.Nombre AS nombre_sucursal,
+    s.Estado,
+    COUNT(v.NoTarjeta) AS total_visitas
+FROM Sucursal AS s
+LEFT OUTER JOIN (
+    SELECT DISTINCT
+        m.IDSucursal,
+        rp.NoTarjeta,
+        rp.Fecha
+    FROM Maquina AS m
+    INNER JOIN RegistroPartida AS rp
+        ON m.IDMaquina = rp.IDMaquina
+    WHERE rp.Fecha BETWEEN '2026-11-01' AND '2026-11-30'
+) AS v
+    ON s.IDSucursal = v.IDSucursal
+GROUP BY
+    s.IDSucursal,
+    s.Nombre,
+    s.Estado
+HAVING
+    COUNT(v.NoTarjeta) <= (
+        SELECT AVG(sub.visitas)
+        FROM (
+            SELECT COUNT(v2.NoTarjeta) AS visitas
+            FROM Sucursal AS s2
+            LEFT OUTER JOIN (
+                SELECT DISTINCT
+                    m2.IDSucursal,
+                    rp2.NoTarjeta,
+                    rp2.Fecha
+                FROM Maquina AS m2
+                INNER JOIN RegistroPartida AS rp2
+                    ON m2.IDMaquina = rp2.IDMaquina
+                WHERE rp2.Fecha BETWEEN '2026-11-01' AND '2026-11-30'
+            ) AS v2
+                ON s2.IDSucursal = v2.IDSucursal
+            GROUP BY s2.IDSucursal
+        ) AS sub
+    )
+ORDER BY
+    total_visitas ASC,
+    s.Nombre ASC
