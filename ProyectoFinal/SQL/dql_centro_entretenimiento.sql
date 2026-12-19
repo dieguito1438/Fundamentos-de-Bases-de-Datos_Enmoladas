@@ -350,7 +350,7 @@ HAVING
     )
 ORDER BY
     total_visitas ASC,
-    s.Nombre ASC
+    s.Nombre ASC;
 
 -- 15. Juegos que tienen máquinas en mantenimiento o fuera de servicio, comparadas contra el total de máquinas que posee cada juego
 SELECT
