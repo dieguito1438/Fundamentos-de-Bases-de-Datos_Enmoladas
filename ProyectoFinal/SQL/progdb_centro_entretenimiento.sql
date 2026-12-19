@@ -195,34 +195,34 @@ CREATE OR REPLACE FUNCTION actualizar_stock_premio() RETURNS TRIGGER
 AS 
 $$
 DECLARE 
-    idSucursal INT;
+    v_id_sucursal INT;
     stockActual INT;
 BEGIN
     -- Buscamos la sucursal en donde se esta realizando el canje para poder obtener su stock.
-    SELECT ep.IDSucursal INTO idSucursal 
+    SELECT ep.IDSucursal INTO v_id_sucursal 
     FROM Canje c
     JOIN EncargadoPremios ep ON c.CURPEncPremios = ep.CURPEncPremios
     WHERE c.IDCanjeo = NEW.IDCanjeo;
 
     -- Si la sucursal no existe lanzamos una excepción para detener la inserción. No puede haber canjees en sucursales que no existen.
-    IF idSucursal IS NULL THEN
+    IF v_id_sucursal IS NULL THEN
         RAISE EXCEPTION 'No se encontró una sucursal válida para el canje %', NEW.IDCanjeo;
     END IF;
 
     -- Buscamos el stock en la sucursal del premio por el que se quieren canjear los productos.
     SELECT CantidadInicial INTO stockActual
-    FROM Guarda
-    WHERE IDPremio = NEW.IDPremio AND IDSucursal = idSucursal;
+    FROM Guardar
+    WHERE IDPremio = NEW.IDPremio AND IDSucursal = v_id_sucursal;
 
     -- Si el stock es menor a la cantidad que se solicita, se lanza la excepción explciando que hay menos de los que se solicitan.
     IF stockActual IS NULL OR stockActual < NEW.Cantidad THEN
-        RAISE EXCEPTION 'Stock insuficiente del premio % en la sucursal % (Disponibles: %)', NEW.IDPremio, idSucursal, COALESCE(stockActual, 0);
+        RAISE EXCEPTION 'Stock insuficiente del premio % en la sucursal % (Disponibles: %)', NEW.IDPremio, v_id_sucursal, COALESCE(stockActual, 0);
     END IF;
 
     -- Actualizamos el stock del premio solicitado restandole las unidades canjeadas en la sucursal donde se realizo el canjeo.
-    UPDATE Guarda
+    UPDATE Guardar
     SET CantidadInicial = CantidadInicial - NEW.Cantidad 
-    WHERE IDPremio = NEW.IDPremio AND IDSucursal = idSucursal;
+    WHERE IDPremio = NEW.IDPremio AND IDSucursal = v_id_sucursal;
 
     RETURN NEW;
 END;
@@ -241,7 +241,7 @@ CREATE OR REPLACE TRIGGER actualizarStock
 
 -- Función que se encarga de obtener el saldo de una tarjeta.
 -- @param noTarjeta, el número de la tarjeta del cual se desea obtener el saldo actual.
-CREATE OR REPLACE FUNCTION obtener_saldo_tarjeta(noTarjeta INT) RETURNS INT
+CREATE OR REPLACE FUNCTION obtener_saldo_tarjeta(p_no_tarjeta INT) RETURNS INT
 AS
 $$
 DECLARE
@@ -250,15 +250,15 @@ DECLARE
 BEGIN
     SELECT COALESCE(SUM(Monto), 0) INTO totalRecargas
     FROM Recarga
-    WHERE NoTajeta = noTarjeta;
+    WHERE NoTarjeta = p_no_tarjeta;
 
     SELECT COALESCE(SUM(j.Costo), 0) INTO totalGastado
     FROM RegistroPartida rp
     JOIN Maquina m ON rp.IDMaquina = m.IDMaquina
     JOIN Juego j ON m.IDJuego = j.IDJuego
-    WHERE rp.NoTarjeta =  noTarjeta;
+    WHERE rp.NoTarjeta = p_no_tarjeta;
 
-    Return totalRecargas - totalGastado;
+    RETURN totalRecargas - totalGastado;
 END;
 $$ LANGUAGE plpgsql;
 
@@ -271,7 +271,7 @@ DECLARE
     nuevoSaldo INT;
 BEGIN
     -- Obtenemos el saldo de la tarjeta y lo mostramos. Debido a que el disparador se activa despues de registrarse la recarga, esta ya se toma en cuenta en la función llamada.
-    nuevoSaldo := obtener_saldo_tarjeta(NEW.NoTajeta);
+    nuevoSaldo := obtener_saldo_tarjeta(NEW.NoTarjeta);
     RAISE NOTICE 'Recarga realizada. Saldo de la tarjeta %: $%', NEW.NoTarjeta, nuevoSaldo;
     RETURN NEW;
 END;
@@ -309,7 +309,7 @@ BEGIN
 
     -- Si el saldo de la tarjeta es menor al costo del juego no se permite registrar la partida.
     IF saldoActual < costoJuego THEN
-        RAISE EXCEPTION 'Saldo insuficiente en la tarjeta %', NEW.NoTajeta;
+        RAISE EXCEPTION 'Saldo insuficiente en la tarjeta %', NEW.NoTarjeta;
     END IF;
 
     -- Si el saldo es suficiente, se permite la incersión de la partida y se calcula el nuevo saldo.
