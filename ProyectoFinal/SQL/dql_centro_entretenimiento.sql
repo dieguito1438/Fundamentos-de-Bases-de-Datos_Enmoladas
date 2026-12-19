@@ -22,13 +22,13 @@ ORDER BY Sucursal.Nombre, Recargas_Totales DESC;
 
 
 --4. Clientes que han sido VIP
-SELECT Cliente.IDCliente, Cliente.Nombre, Cliente.ApellidoP, Cliente.ApellidoM, ConteoVisitas.Mes AS Mes_Visita, ConteoVisitas.Anio AS Anio_Visita, ((ConteoVisitas.Mes % 12)+ 1) AS Mes_VIP, (ConteoVisitas.Anio + (ConteoVisitas.Mes / 12)) AS Anio_VIP
+SELECT Cliente.IDCliente, Cliente.Nombre, Cliente.ApellidoP, Cliente.ApellidoM, ConteoVisitas.Mes AS Mes_Visita, ConteoVisitas.Anio AS Anio_Visita, ((ConteoVisitas.Mes % 12)+ 1) AS Mes_VIP, (ConteoVisitas.Anio + FLOOR(ConteoVisitas.Mes / 12)) AS Anio_VIP
 FROM (
-	SELECT Tarjeta.NoTarjeta, EXTRACT(MONTH FROM RegistroPartida.Fecha) AS Mes, EXTRACT (YEAR FROM RegistroPartida.Fecha) AS Anio, COUNT(DISTINCT RegistroPartida.Fecha) AS Visitas_Totales
+	SELECT Tarjeta.NoTarjeta, Tarjeta.IDCliente, EXTRACT(MONTH FROM RegistroPartida.Fecha) AS Mes, EXTRACT (YEAR FROM RegistroPartida.Fecha) AS Anio, COUNT(DISTINCT RegistroPartida.Fecha) AS Visitas_Totales
 	FROM RegistroPartida INNER JOIN Tarjeta ON RegistroPartida.NoTarjeta = Tarjeta.NoTarjeta
-	GROUP BY Tarjeta.NoTarjeta, EXTRACT(MONTH FROM RegistroPartida.Fecha), EXTRACT(YEAR FROM RegistroPartida.Fecha)
+	GROUP BY Tarjeta.NoTarjeta,Tarjeta.IDCliente, EXTRACT(MONTH FROM RegistroPartida.Fecha), EXTRACT(YEAR FROM RegistroPartida.Fecha)
 		) AS ConteoVisitas
-INNER JOIN Cliente ON Tarjeta.IDCliente = Cliente.IDCliente
+INNER JOIN Cliente ON ConteoVisitas.IDCliente = Cliente.IDCliente
 WHERE ConteoVisitas.Visitas_Totales >= 10
 ORDER BY Anio_VIP, Mes_VIP, Cliente.Nombre;
 
@@ -183,3 +183,37 @@ AND pt.PuntosAcumulados >= ( -- Y que tambien, comparado contra el puntaje front
     ) AS bajos
 )
 ORDER BY pt.PuntosAcumulados DESC;
+
+-- 10. Porcentaje de recargas realizadas mediante PayPal por cliente, comisión estimada y monto neto recibido.
+SELECT
+    c.IDCliente,
+    c.Nombre,
+    c.ApellidoP,
+    c.ApellidoM,
+    t.NoTarjeta,
+    tot.TotalRecargas,
+    pp.RecargasPayPal,
+    (pp.RecargasPayPal * 100.0 / tot.TotalRecargas)::NUMERIC(5,2) AS PorcentajePayPal, -- Porcentaje de recargas realizadas mediante PayPal
+    pp.MontoPayPal,
+    pp.ComisionPayPal,
+    (pp.MontoPayPal - pp.ComisionPayPal)::NUMERIC(10,2) AS MontoNetoPayPal -- Diferencia entre el monto total recargado por PayPal y la comisión estimada
+FROM Cliente AS c
+INNER JOIN Tarjeta AS t ON c.IDCliente = t.IDCliente -- Join de Cliente con Tarjeta
+INNER JOIN ( -- Subconsulta para obtener el total de recargas por tarjeta
+    SELECT
+        NoTarjeta,
+        COUNT(*) AS TotalRecargas
+    FROM Recarga
+    GROUP BY NoTarjeta
+) AS tot ON t.NoTarjeta = tot.NoTarjeta -- Join con el total de recargas por tarjeta
+INNER JOIN ( -- Subconsulta para obtener el total de recargas realizadas mediante PayPal por tarjeta, junto con el monto total y la comisión estimada
+    SELECT 
+        NoTarjeta,
+        COUNT(*) AS RecargasPayPal,
+        SUM(Monto) AS MontoPayPal,
+        SUM(Monto * 0.0395 + 4.00)::NUMERIC(10,2) AS ComisionPayPal -- Comisión estimada de PayPal (3.95% + $4.00 MXN)
+    FROM Recarga
+    WHERE MetodoAbono = 'Paypal'
+    GROUP BY NoTarjeta
+) AS pp ON t.NoTarjeta = pp.NoTarjeta -- Join con el total de recargas realizadas mediante PayPal por tarjeta
+ORDER BY PorcentajePayPal DESC, pp.ComisionPayPal DESC;
