@@ -281,3 +281,28 @@ LEFT JOIN (
 ORDER BY
     COALESCE(emp.total_sueldos, 0) DESC,
     s.IDSucursal ASC;
+
+-- 15. Sucursales cuyos ingresos totales por recargas superan el ingreso promedio por sucursal
+SELECT
+    S.IDSucursal,
+    S.Nombre,
+    S.Estado,
+    COUNT(*) AS TotalRecargas,
+    SUM(R.Monto) AS IngresoTotal
+FROM Sucursal AS S
+INNER JOIN Cajero AS C
+    ON S.IDSucursal = C.IDSucursal
+INNER JOIN Recarga AS R
+    ON C.CURPCajero = R.CURPCajero
+GROUP BY S.IDSucursal, S.Nombre, S.Estado
+HAVING SUM(R.Monto) > (
+    SELECT AVG(T.IngresoSucursal)
+    FROM (
+        SELECT SUM(R2.Monto) AS IngresoSucursal
+        FROM Cajero AS C2
+        INNER JOIN Recarga AS R2
+            ON C2.CURPCajero = R2.CURPCajero
+        GROUP BY C2.IDSucursal
+    ) AS T
+)
+ORDER BY IngresoTotal DESC;
