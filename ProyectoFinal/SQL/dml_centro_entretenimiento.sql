@@ -3004,12 +3004,8 @@ INSERT INTO public.premio (idpremio,nombre,rangoedad,valoraproximado) VALUES (99
 INSERT INTO public.premio (idpremio,nombre,rangoedad,valoraproximado) VALUES (997,'Multi-Purpose Scissors','Infantil',338.34);
 INSERT INTO public.premio (idpremio,nombre,rangoedad,valoraproximado) VALUES (998,'Applewood Smoked Bacon','Infantil',3428.88);
 INSERT INTO public.premio (idpremio,nombre,rangoedad,valoraproximado) VALUES (999,'Repair Tool Set for Home Improvement','Juvenil',2087.25);
-<<<<<<< Updated upstream
 INSERT INTO public.premio (idpremio,nombre,rangoedad,valoraproximado) VALUES (1000,'Artisan Flatbreads','Juvenil',2156.08);
 
-=======
-INSERT INTO public.premio (idpremio,nombre,rangoedad,valoraproximado) VALUES (1000,'Artisan Flatbreads','Juvenil',2156.08);F
->>>>>>> Stashed changes
 
 -- Empleados
 
@@ -21636,11 +21632,7 @@ insert into TelefonoCliente (IDCliente, TelefonoCliente) values (561, '845596020
 insert into TelefonoCliente (IDCliente, TelefonoCliente) values (562, '1725481950');
 insert into TelefonoCliente (IDCliente, TelefonoCliente) values (563, '3526917958');
 insert into TelefonoCliente (IDCliente, TelefonoCliente) values (564, '1778000278');
-<<<<<<< Updated upstream
 insert into TelefonoCliente (IDCliente, TelefonoCliente) values (565, '5660499456');
-=======
-insert into TelefonoCliente (IDCliente, TelefonoCliente) values (565, '5660499234');
->>>>>>> Stashed changes
 insert into TelefonoCliente (IDCliente, TelefonoCliente) values (566, '8669812452');
 insert into TelefonoCliente (IDCliente, TelefonoCliente) values (567, '3837599773');
 insert into TelefonoCliente (IDCliente, TelefonoCliente) values (568, '6543425051');
@@ -26087,7 +26079,6 @@ insert into Recarga (CURPCajero, NoTarjeta, Fecha, Hora, Monto, MetodoAbono) val
 insert into Recarga (CURPCajero, NoTarjeta, Fecha, Hora, Monto, MetodoAbono) values ('UQKK603922ODKCASHS', 319, '2024-11-29', '8:25 PM', 720, 'TarjetaCredito');
 insert into Recarga (CURPCajero, NoTarjeta, Fecha, Hora, Monto, MetodoAbono) values ('VFOG686938CGHADM2J', 639, '2023-09-14', '9:34 PM', 60, 'Efectivo');
 
-<<<<<<< Updated upstream
 -- Guardar
 INSERT INTO public.guardar (IDSucursal,IDPremio,CantidadInicial) VALUES (1,25,401);
 INSERT INTO public.guardar (IDSucursal,IDPremio,CantidadInicial) VALUES (2,87,198);
@@ -27089,8 +27080,6 @@ INSERT INTO public.guardar (IDSucursal,IDPremio,CantidadInicial) VALUES (997,680
 INSERT INTO public.guardar (IDSucursal,IDPremio,CantidadInicial) VALUES (998,775,73);
 INSERT INTO public.guardar (IDSucursal,IDPremio,CantidadInicial) VALUES (999,736,301);
 INSERT INTO public.guardar (IDSucursal,IDPremio,CantidadInicial) VALUES (1000,726,119);
-=======
->>>>>>> Stashed changes
 
 -- incluir
 insert into Incluir (IDPremio, IDCanjeo, cantidad) values (870, 538, 3);
