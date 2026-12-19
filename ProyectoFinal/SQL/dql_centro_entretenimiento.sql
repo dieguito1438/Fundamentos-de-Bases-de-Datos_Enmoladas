@@ -352,27 +352,27 @@ ORDER BY
     total_visitas ASC,
     s.Nombre ASC
 
--- 15. Sucursales cuyos ingresos totales por recargas superan el ingreso promedio por sucursal
+-- 15. Juegos que tienen máquinas en mantenimiento o fuera de servicio, comparadas contra el total de máquinas que posee cada juego
 SELECT
-    S.IDSucursal,
-    S.Nombre,
-    S.Estado,
-    COUNT(*) AS TotalRecargas,
-    SUM(R.Monto) AS IngresoTotal
-FROM Sucursal AS S
-INNER JOIN Cajero AS C
-    ON S.IDSucursal = C.IDSucursal
-INNER JOIN Recarga AS R
-    ON C.CURPCajero = R.CURPCajero
-GROUP BY S.IDSucursal, S.Nombre, S.Estado
-HAVING SUM(R.Monto) > (
-    SELECT AVG(T.IngresoSucursal)
-    FROM (
-        SELECT SUM(R2.Monto) AS IngresoSucursal
-        FROM Cajero AS C2
-        INNER JOIN Recarga AS R2
-            ON C2.CURPCajero = R2.CURPCajero
-        GROUP BY C2.IDSucursal
-    ) AS T
-)
-ORDER BY IngresoTotal DESC;
+    J.IDJuego,
+    J.Nombre,
+    J.TipoJuego,
+    J.Costo,
+    F.MaquinasNoActivas,
+    T.TotalMaquinas,
+    (F.MaquinasNoActivas * 100) / T.TotalMaquinas AS PorcentajeAfectado
+FROM Juego AS J
+INNER JOIN (
+    SELECT IDJuego, COUNT(*) AS MaquinasNoActivas
+    FROM Maquina
+    WHERE EstadoMaquina IN ('Mantenimiento', 'FueraDeServicio')
+    GROUP BY IDJuego
+) AS F
+    ON J.IDJuego = F.IDJuego
+INNER JOIN (
+    SELECT IDJuego, COUNT(*) AS TotalMaquinas
+    FROM Maquina
+    GROUP BY IDJuego
+) AS T
+    ON J.IDJuego = T.IDJuego
+ORDER BY F.MaquinasNoActivas DESC, PorcentajeAfectado DESC, J.Nombre ASC;
