@@ -281,3 +281,25 @@ LEFT JOIN (
 ORDER BY
     COALESCE(emp.total_sueldos, 0) DESC,
     s.IDSucursal ASC;
+
+-- 13. Consulta Sucursales con mayor actividad de recargas por periodo mensual, y el monto recaudado total, el número de recargas totales en cada sucursal y el porcentaje que representan a nivel global
+select Sucursal.IDSucursal, 
+	Sucursal.Nombre as Nombre_Sucursal, 
+	EXTRACT(year from Recarga.Fecha) as Anio, 
+	EXTRACT(month from Recarga.Fecha) as Mes, 
+	COUNT(*) as Total_Recargas_Por_Sucursal, 
+	SUM(Recarga.Monto) as Monto_Total_Recaudado_Por_Sucursal, 
+	
+	ROUND(
+		SUM(Recarga.Monto) * 100.0 / 
+		( 
+			select SUM(r.Monto)
+			from Recarga r
+			where extract(year from r.Fecha) = EXTRACT(year from MIN(Recarga.Fecha)) 
+			and
+			EXTRACT(month from r.Fecha) = EXTRACT(month from MIN(Recarga.Fecha))
+		), 2
+	) as Porcentaje_Recaudacion_Total
+from Recarga inner join Cajero on Recarga.curpcajero  = Cajero.curpcajero inner join Sucursal on Cajero.IDSucursal = Sucursal.IDSucursal
+group by Sucursal.idsucursal, Sucursal.nombre , EXTRACT(year from Recarga.Fecha), EXTRACT(month from Recarga.Fecha)
+order by Anio, Mes, Monto_Total_Recaudado_Por_Sucursal desc;
