@@ -362,17 +362,15 @@ SELECT
     T.TotalMaquinas,
     (F.MaquinasNoActivas * 100) / T.TotalMaquinas AS PorcentajeAfectado
 FROM Juego AS J
-INNER JOIN (
+JOIN (
     SELECT IDJuego, COUNT(*) AS MaquinasNoActivas
     FROM Maquina
     WHERE EstadoMaquina IN ('Mantenimiento', 'FueraDeServicio')
     GROUP BY IDJuego
-) AS F
-    ON J.IDJuego = F.IDJuego
-INNER JOIN (
+) AS F ON J.IDJuego = F.IDJuego
+JOIN (
     SELECT IDJuego, COUNT(*) AS TotalMaquinas
     FROM Maquina
     GROUP BY IDJuego
-) AS T
-    ON J.IDJuego = T.IDJuego
+) AS T ON J.IDJuego = T.IDJuego
 ORDER BY F.MaquinasNoActivas DESC, PorcentajeAfectado DESC, J.Nombre ASC;
